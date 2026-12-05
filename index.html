@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PartFinder AI" />
+  <meta name="theme-color" content="#090d16" />
+  <title>PartFinder AI · Buscador de Piezas</title>
+  <!-- SheetJS para lectura local ultrarrápida de Excel (.xlsx, .xls, .csv) -->
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=Fr18oY7PKEsIvkbKH7c8Rzef-pelCkjtZ9-AZyTcH89txfQHW9GinTD1UQZrwxwoH0YOOoMCM10qb_wfzetFxsRrXPJqt-Ey32KssUIgcFUPAB_gF1KBEItmLfkGGm6IbSPxWf9logmCR6-5mj37krm4vGOZ84XDg3QK-ixqul27JOu_OGkTViiqjpatlnYmmtvY0srH04Oq3W1h3_3mE_QBDBm09hdq9pfp30HMe4pV4BdkepEmw1hMQM863RHX3v3Pzgcjez5zXEkHdJb1Dvpw0OpcmwHMfo41aJC-XrVeWcsgTQuuuwQxQBEgEDKj" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCaE1UZzJObVUwT1RJMlltRmlNelUyTURBd05qWXhaVEU0TTJFek5UTTVaVEEwWVRRME1qTTFNV1l3TldKbU5Ea1NDeElIRU9maDN0aXJDQmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-2: #1a2333;
+      --border: #263248;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --neon-green: #10b981;
+      --neon-bg: rgba(16, 185, 129, 0.22);
+      --neon-border: #34d399;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-top: var(--safe-top);
+      padding-bottom: calc(var(--safe-bottom) + 24px);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Project Bar */
+    .project-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .project-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select.project-select {
+      flex: 1;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .project-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    /* Main Action Buttons */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-primary {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border: 1px solid #60a5fa;
+      color: #fff;
+      border-radius: 16px;
+      padding: 18px 16px;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 13px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:active {
+      background: var(--surface-2);
+    }
+
+    /* Manual / Quick Search Box */
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 44px 14px 14px;
+      color: var(--text);
+      font-size: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--surface-2);
+      border: none;
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
+      display: none;
+    }
+
+    /* Match Result Banner */
+    .result-card {
+      display: none;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      animation: popIn 0.22s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .result-found {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.18), rgba(6, 78, 59, 0.35));
+      border: 2px solid var(--neon-border);
+    }
+
+    .result-not-found {
+      background: linear-gradient(145deg, rgba(239, 68, 68, 0.18), rgba(127, 29, 29, 0.3));
+      border: 2px solid var(--danger);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .result-status {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .result-found .result-status { color: #34d399; }
+    .result-not-found .result-status { color: #f87171; }
+
+    .result-ref {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .result-desc {
+      font-size: 16px;
+      font-weight: 500;
+      color: #e5e7eb;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .result-row-tag {
+      font-size: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+
+    /* Paper List Image Overlay Viewer */
+    .paper-viewer {
+      display: none;
+      margin-top: 12px;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+
+    .paper-viewer img {
+      width: 100%;
+      display: block;
+    }
+
+    .bbox-highlight {
+      position: absolute;
+      border: 3px solid #10b981;
+      background: rgba(16, 185, 129, 0.32);
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.85);
+      border-radius: 4px;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    /* Table Section */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .table-header-bar {
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .table-scroll {
+      max-height: 52vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #161f30;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      z-index: 2;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid rgba(38, 50, 72, 0.6);
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    tr {
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+
+    tr:active {
+      background: var(--surface-2);
+    }
+
+    tr.highlighted-row {
+      background: var(--neon-bg) !important;
+      outline: 2px solid var(--neon-border);
+      outline-offset: -2px;
+    }
+
+    tr.highlighted-row td {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .col-idx {
+      width: 46px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-family: ui-monospace, monospace;
+    }
+
+    .col-ref {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      color: #93c5fd;
+    }
+
+    tr.highlighted-row .col-ref {
+      color: #34d399;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 560px;
+      padding: 20px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-cancel {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .btn-save {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Loading Overlay */
+    .loader-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.86);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid var(--border);
+      border-top-color: var(--neon-green);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .hint-pill {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon">PF</div>
+        <div>
+          <h1>PartFinder AI</h1>
+          <span>Verificación de Piezas · Prototipos</span>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="openSettingsModal()" title="Configurar API Key">
+        ⚙️ Ajustes
+      </button>
+    </header>
+
+    <!-- Selector de Coche / Listado -->
+    <div class="project-bar">
+      <div class="project-row">
+        <select id="projectSelect" class="project-select" onchange="switchProject(this.value)"></select>
+        <button class="icon-btn" onclick="deleteCurrentProject()" title="Eliminar listado actual">🗑️</button>
+      </div>
+      <div class="project-meta">
+        <span id="projectSourceLabel">Origen: Demo precargada</span>
+        <span class="badge" id="projectCountBadge">15 piezas</span>
+      </div>
+    </div>
+
+    <!-- Botones Principales -->
+    <div class="actions-grid">
+      <button class="btn-primary" onclick="triggerPartCamera()">
+        📷 Escanear Etiqueta de Pieza
+      </button>
+      <button class="btn-secondary" onclick="triggerExcelUpload()">
+        📊 Subir Excel (.xlsx)
+      </button>
+      <button class="btn-secondary" onclick="triggerPaperListCamera()">
+        📄 Foto de Listado
+      </button>
+    </div>
+
+    <!-- Inputs ocultos para Cámara y Archivos -->
+    <input type="file" id="partCameraInput" class="hidden-input" accept="image/*" capture="environment" onchange="handlePartPhoto(event)" />
+    <input type="file" id="excelFileInput" class="hidden-input" accept=".xlsx,.xls,.csv" onchange="handleExcelFile(event)" />
+    <input type="file" id="paperListInput" class="hidden-input" accept="image/*" capture="environment" onchange="handlePaperListPhoto(event)" />
+
+    <!-- Buscador Manual / Filtro instantáneo -->
+    <div class="search-box">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Buscar referencia (ej. 5Q0 971 120 AB) o texto..."
+        oninput="handleSearchInput(this.value)"
+      />
+      <button id="clearSearchBtn" class="clear-search" onclick="clearSearch()">✕</button>
+    </div>
+
+    <!-- Tarjeta de Resultado de Búsqueda / Escaneo -->
+    <div id="resultCard" class="result-card">
+      <div class="result-header">
+        <span id="resultStatus" class="result-status">✅ PIEZA ENCONTRADA EN LISTADO</span>
+        <span id="resultRowTag" class="result-row-tag">Fila #1</span>
+      </div>
+      <div id="resultRef" class="result-ref">5Q0 971 120 AB</div>
+      <div id="resultDesc" class="result-desc">Mazo de cables puerta delantera izquierda</div>
+      <div id="resultSubNote" style="font-size: 12px; color: #9ca3af; margin-top: 8px;"></div>
+
+      <!-- Visor con recuadro si el listado vino de una foto -->
+      <div id="paperViewer" class="paper-viewer">
+        <img id="paperImg" src="" alt="Listado fotografiado" />
+        <div id="bboxHighlight" class="bbox-highlight"></div>
+      </div>
+    </div>
+
+    <!-- Tabla Completa del Listado Activo -->
+    <div class="table-card">
+      <div class="table-header-bar">
+        <span>Listado de Piezas Cargado</span>
+        <span id="visibleRowsLabel" style="color: var(--text-muted);">Mostrando 15</span>
+      </div>
+      <div class="table-scroll" id="tableScrollContainer">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-idx">#</th>
+              <th>Referencia</th>
+              <th>Descripción</th>
+            </tr>
+          </thead>
+          <tbody id="partsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="hint-pill">
+      <span>💡 Toca cualquier fila para verificar y remarcar</span>
+      <span id="apiStatusPill">IA: Sin API Key</span>
+    </div>
+  </div>
+
+  <!-- Modal Configuración API Key Gemini -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-title">Configuración de Visión IA (Gemini)</div>
+      <div class="modal-sub">
+        La carga de Excel (4.500+ filas) y la búsqueda manual funcionan 100% sin conexión. Para leer fotos de etiquetas y listados en papel con IA, pega tu clave gratuita de Google AI Studio.
+      </div>
+      <div class="form-group">
+        <label>Google Gemini API Key</label>
+        <input type="password" id="apiKeyInput" class="form-control" placeholder="AIzaSy..." />
+      </div>
+      <div class="form-group">
+        <label>Modelo Gemini</label>
+        <select id="modelSelect" class="form-control">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Recomendado · Rápido)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal('settingsModal')">Cancelar</button>
+        <button class="btn-save" onclick="saveSettings()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Importación Excel (Selección de columnas y nombre) -->
+  <div id="excelModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-title">Configurar Listado Excel</div>
+      <div class="modal-sub" id="excelFileInfo">Archivo cargado correctamente.</div>
+      <div class="form-group">
+        <label>Nombre del Coche / Proyecto</label>
+        <input type="text" id="excelProjectName" class="form-control" placeholder="Ej. Prototipo B - Completo" />
+      </div>
+      <div class="form-group">
+        <label>Columna de Referencia</label>
+        <select id="refColSelect" class="form-control"></select>
+      </div>
+      <div class="form-group">
+        <label>Columna de Descripción (al lado)</label>
+        <select id="descColSelect" class="form-control"></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal('excelModal')">Cancelar</button>
+        <button class="btn-save" onclick="confirmExcelImport()">Cargar Listado</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loader -->
+  <div id="loaderOverlay" class="loader-overlay">
+    <div class="spinner"></div>
+    <div id="loaderText" style="font-weight: 700; font-size: 16px;">Analizando imagen con IA...</div>
+    <div style="font-size: 13px; color: var(--text-muted);">Extrayendo referencia alfanumérica</div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. DATOS DE EJEMPLO (15 PIEZAS AUTOMOCIÓN)
+    // ==========================================
+    const DEMO_PROJECT = {
+      id: "demo-prototipo-a",
+      name: "Prototipo A - Eléctrico (Demo)",
+      sourceType: "demo",
+      paperImage: null,
+      items: [
+        { row: 1, ref: "5Q0 971 120 AB", desc: "Mazo de cables puerta delantera izquierda" },
+        { row: 2, ref: "5Q0 971 121 AC", desc: "Mazo de cables puerta delantera derecha" },
+        { row: 3, ref: "1K0 973 704", desc: "Carcasa conector plano 4 polos sensor ABS" },
+        { row: 4, ref: "8K0 973 702", desc: "Conector hembra 2 pines estanco sensor temperatura" },
+        { row: 5, ref: "4H0 973 713", desc: "Conector 6 polos módulo radar delantero" },
+        { row: 6, ref: "5Q0 937 084 CQ", desc: "Unidad de control red de a bordo (BCM High)" },
+        { row: 7, ref: "3Q0 907 530 AA", desc: "Interfaz de diagnóstico bus de datos (Gateway)" },
+        { row: 8, ref: "5WA 971 095 BF", desc: "Cableado principal paragolpes delantero PDC" },
+        { row: 9, ref: "1J0 973 802", desc: "Conector macho 2 polos luz matrícula LED" },
+        { row: 10, ref: "7P0 972 775", desc: "Portafusibles secundario caja de aguas" },
+        { row: 11, ref: "5Q0 959 455 BH", desc: "Electroventilador radiador principal 400W" },
+        { row: 12, ref: "8V0 971 671 D", desc: "Cableado antena techo GPS / Telefonía" },
+        { row: 13, ref: "5Q0 907 275 B", desc: "Sensor presión neumáticos TPMS 433MHz" },
+        { row: 14, ref: "4F0 972 708", desc: "Conector 8 polos espejo retrovisor calefactable" },
+        { row: 15, ref: "5G0 971 584 F", desc: "Mazo cables multifunción volante con levas" }
+      ]
+    };
+
+    // ==========================================
+    // 2. INDEXEDDB PARA LISTADOS DE 4.500+ PIEZAS
+    // ==========================================
+    const DB_NAME = "PartFinderAIDB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "projects";
+    let db = null;
+    let projects = [];
+    let activeProject = null;
+    let highlightedRowNum = null;
+    let pendingExcelRows = [];
+
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            database.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = (e) => {
+          db = e.target.result;
+          resolve(db);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function getAllProjectsDB() {
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+      });
+    }
+
+    function saveProjectDB(project) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        store.put(project);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    function deleteProjectDB(id) {
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        store.delete(id);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    // ==========================================
+    // 3. INICIALIZACIÓN Y GESTIÓN DE PROYECTOS
+    // ==========================================
+    window.addEventListener("DOMContentLoaded", async () => {
+      updateApiPill();
+      await initDB();
+      projects = await getAllProjectsDB();
+      if (projects.length === 0) {
+        await saveProjectDB(DEMO_PROJECT);
+        projects = [DEMO_PROJECT];
+      }
+      const lastId = localStorage.getItem("pf_active_project") || projects[0].id;
+      renderProjectSelector(lastId);
+      switchProject(lastId);
+    });
+
+    function renderProjectSelector(selectedId) {
+      const sel = document.getElementById("projectSelect");
+      sel.innerHTML = "";
+      projects.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} (${p.items.length})`;
+        if (p.id === selectedId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function switchProject(id) {
+      activeProject = projects.find((p) => p.id === id) || projects[0];
+      localStorage.setItem("pf_active_project", activeProject.id);
+      highlightedRowNum = null;
+      document.getElementById("resultCard").style.display = "none";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").style.display = "none";
+
+      const sourceMap = {
+        demo: "Origen: Listado de ejemplo",
+        excel: "Origen: Archivo Excel (.xlsx)",
+        paper: "Origen: Foto de listado en papel"
+      };
+      document.getElementById("projectSourceLabel").textContent =
+        sourceMap[activeProject.sourceType] || "Origen: Local";
+      document.getElementById("projectCountBadge").textContent =
+        `${activeProject.items.length} piezas`;
+
+      renderTable(activeProject.items);
+    }
+
+    async function deleteCurrentProject() {
+      if (projects.length <= 1) {
+        alert("Debe haber al menos un listado cargado. Sube otro Excel antes de borrar este.");
+        return;
+      }
+      if (!confirm(`¿Eliminar el listado "${activeProject.name}"?`)) return;
+      await deleteProjectDB(activeProject.id);
+      projects = projects.filter((p) => p.id !== activeProject.id);
+      renderProjectSelector(projects[0].id);
+      switchProject(projects[0].id);
+    }
+
+    // ==========================================
+    // 4. NORMALIZACIÓN Y BÚSQUEDA TOLERANTE OCR
+    // ==========================================
+    function normalizeRef(str) {
+      return String(str || "")
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, "");
+    }
+
+    // Distancia de Levenshtein para tolerar errores típicos OCR (0/O, 8/B, 1/I)
+    function levenshtein(a, b) {
+      if (Math.abs(a.length - b.length) > 2) return 99;
+      const matrix = Array.from({ length: a.length + 1 }, () => []);
+      for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
+      for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          matrix[i][j] = Math.min(
+            matrix[i - 1][j] + 1,
+            matrix[i][j - 1] + 1,
+            matrix[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return matrix[a.length][b.length];
+    }
+
+    function findPartInActiveProject(queryRef) {
+      const target = normalizeRef(queryRef);
+      if (!target) return null;
+
+      // 1. Coincidencia exacta normalizada
+      let exact = activeProject.items.find((item) => normalizeRef(item.ref) === target);
+      if (exact) return { item: exact, matchType: "exact" };
+
+      // 2. Coincidencia contenida (ej. etiqueta con prefijo/sufijo extra)
+      if (target.length >= 8) {
+        let partial = activeProject.items.find((item) => {
+          const normItem = normalizeRef(item.ref);
+          return normItem.length >= 8 && (target.includes(normItem) || normItem.includes(target));
+        });
+        if (partial) return { item: partial, matchType: "partial" };
+      }
+
+      // 3. Coincidencia difusa (1 carácter de diferencia OCR)
+      if (target.length >= 8) {
+        let bestFuzzy = null;
+        let minDist = 2;
+        for (const item of activeProject.items) {
+          const normItem = normalizeRef(item.ref);
+          const dist = levenshtein(target, normItem);
+          if (dist < minDist) {
+            minDist = dist;
+            bestFuzzy = item;
+          }
+        }
+        if (bestFuzzy) return { item: bestFuzzy, matchType: "fuzzy" };
+      }
+
+      return null;
+    }
+
+    function executePartVerification(queryRef, sourceNote = "") {
+      const match = findPartInActiveProject(queryRef);
+      const card = document.getElementById("resultCard");
+      const statusEl = document.getElementById("resultStatus");
+      const rowTagEl = document.getElementById("resultRowTag");
+      const refEl = document.getElementById("resultRef");
+      const descEl = document.getElementById("resultDesc");
+      const subNoteEl = document.getElementById("resultSubNote");
+      const paperViewer = document.getElementById("paperViewer");
+
+      card.style.display = "block";
+      paperViewer.style.display = "none";
+
+      if (match) {
+        const { item, matchType } = match;
+        card.className = "result-card result-found";
+        statusEl.textContent =
+          matchType === "exact"
+            ? "✅ PIEZA LOCALIZADA EN EL LISTADO"
+            : "✅ COINCIDENCIA ENCONTRADA (VERIFICAR)";
+        rowTagEl.style.display = "inline-block";
+        rowTagEl.textContent = `Fila #${item.row}`;
+        refEl.textContent = item.ref;
+        descEl.textContent = item.desc || "(Sin descripción)";
+        subNoteEl.textContent = sourceNote
+          ? `Lectura detectada: ${sourceNote}`
+          : "Fila remarcada automáticamente en la tabla inferior.";
+
+        // Remarcar en la tabla y hacer scroll
+        highlightedRowNum = item.row;
+        renderTable(activeProject.items);
+        scrollToHighlightedRow(item.row);
+
+        // Si el proyecto vino de una foto de listado y tiene coordenadas, dibujar recuadro
+        if (activeProject.sourceType === "paper" && activeProject.paperImage && item.bbox) {
+          const img = document.getElementById("paperImg");
+          const box = document.getElementById("bboxHighlight");
+          img.src = activeProject.paperImage;
+          // bbox = [ymin, xmin, ymax, xmax] en escala 0-1000
+          const [ymin, xmin, ymax, xmax] = item.bbox;
+          box.style.top = (ymin / 10) + "%";
+          box.style.left = (xmin / 10) + "%";
+          box.style.height = ((ymax - ymin) / 10) + "%";
+          box.style.width = ((xmax - xmin) / 10) + "%";
+          paperViewer.style.display = "block";
+        }
+      } else {
+        card.className = "result-card result-not-found";
+        statusEl.textContent = "❌ PIEZA NO ENCONTRADA EN ESTE LISTADO";
+        rowTagEl.style.display = "none";
+        refEl.textContent = queryRef.toUpperCase();
+        descEl.textContent = `Esta referencia no figura en "${activeProject.name}".`;
+        subNoteEl.textContent = sourceNote || "Comprueba si tienes seleccionado el listado de coche correcto.";
+        highlightedRowNum = null;
+        renderTable(activeProject.items);
+      }
+    }
+
+    // ==========================================
+    // 5. RENDERIZADO DE TABLA (OPTIMIZADO 4.500+ FILAS)
+    // ==========================================
+    function renderTable(items) {
+      const tbody = document.getElementById("partsTableBody");
+      const visibleLabel = document.getElementById("visibleRowsLabel");
+
+      // Para mantener fluidez extrema en iPhone con 4.500 filas, renderizamos hasta 500
+      // asegurando que la fila resaltada siempre esté incluida en el DOM.
+      const MAX_DOM_ROWS = 500;
+      let displayItems = items;
+      let truncated = false;
+
+      if (items.length > MAX_DOM_ROWS) {
+        truncated = true;
+        if (highlightedRowNum) {
+          const idx = items.findIndex((i) => i.row === highlightedRowNum);
+          const start = Math.max(0, idx - 150);
+          displayItems = items.slice(start, start + MAX_DOM_ROWS);
+        } else {
+          displayItems = items.slice(0, MAX_DOM_ROWS);
+        }
+      }
+
+      visibleLabel.textContent = truncated
+        ? `Mostrando ${displayItems.length} de ${items.length}`
+        : `Mostrando ${items.length}`;
+
+      const htmlParts = new Array(displayItems.length);
+      for (let i = 0; i < displayItems.length; i++) {
+        const item = displayItems[i];
+        const isHl = item.row === highlightedRowNum ? ' class="highlighted-row"' : "";
+        htmlParts[i] = `<tr id="row-${item.row}"${isHl} onclick="selectTableRow(${item.row})">
+          <td class="col-idx">${item.row}</td>
+          <td class="col-ref">${escapeHtml(item.ref)}</td>
+          <td>${escapeHtml(item.desc)}</td>
+        </tr>`;
+      }
+      tbody.innerHTML = htmlParts.join("");
+    }
+
+    function scrollToHighlightedRow(rowNum) {
+      requestAnimationFrame(() => {
+        const rowEl = document.getElementById(`row-${rowNum}`);
+        const container = document.getElementById("tableScrollContainer");
+        if (rowEl && container) {
+          const offsetTop = rowEl.offsetTop - container.clientHeight / 2 + rowEl.clientHeight / 2;
+          container.scrollTo({ top: Math.max(0, offsetTop), behavior: "smooth" });
+        }
+      });
+    }
+
+    function selectTableRow(rowNum) {
+      const item = activeProject.items.find((i) => i.row === rowNum);
+      if (item) {
+        executePartVerification(item.ref, "Selección manual en listado");
+      }
+    }
+
+    function handleSearchInput(val) {
+      const clearBtn = document.getElementById("clearSearchBtn");
+      clearBtn.style.display = val ? "block" : "none";
+
+      const q = val.trim().toLowerCase();
+      const qNorm = normalizeRef(val);
+
+      if (!q) {
+        highlightedRowNum = null;
+        document.getElementById("resultCard").style.display = "none";
+        renderTable(activeProject.items);
+        return;
+      }
+
+      const filtered = activeProject.items.filter((item) => {
+        const refMatch = normalizeRef(item.ref).includes(qNorm) && qNorm.length > 0;
+        const descMatch = (item.desc || "").toLowerCase().includes(q);
+        return refMatch || descMatch;
+      });
+
+      // Si hay coincidencia exacta con una referencia, mostrar tarjeta verde
+      const exactMatch = activeProject.items.find((i) => normalizeRef(i.ref) === qNorm && qNorm.length >= 6);
+      if (exactMatch) {
+        highlightedRowNum = exactMatch.row;
+        const card = document.getElementById("resultCard");
+        card.style.display = "block";
+        card.className = "result-card result-found";
+        document.getElementById("resultStatus").textContent = "✅ PIEZA LOCALIZADA EN EL LISTADO";
+        document.getElementById("resultRowTag").style.display = "inline-block";
+        document.getElementById("resultRowTag").textContent = `Fila #${exactMatch.row}`;
+        document.getElementById("resultRef").textContent = exactMatch.ref;
+        document.getElementById("resultDesc").textContent = exactMatch.desc;
+        document.getElementById("resultSubNote").textContent = "Búsqueda directa";
+      } else {
+        highlightedRowNum = filtered.length === 1 ? filtered[0].row : null;
+      }
+
+      renderTable(filtered);
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      handleSearchInput("");
+      input.focus();
+    }
+
+    // ==========================================
+    // 6. IMPORTACIÓN DE EXCEL LOCAL (SHEETJS)
+    // ==========================================
+    function triggerExcelUpload() {
+      document.getElementById("excelFileInput").value = "";
+      document.getElementById("excelFileInput").click();
+    }
+
+    function handleExcelFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      showLoader("Leyendo archivo Excel...");
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+
+          hideLoader();
+          if (!rows || rows.length === 0) {
+            alert("El archivo Excel está vacío.");
+            return;
+          }
+
+          pendingExcelRows = rows;
+          setupExcelColumnModal(file.name, rows);
+        } catch (err) {
+          hideLoader();
+          alert("Error al leer el archivo Excel: " + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function setupExcelColumnModal(fileName, rows) {
+      const cleanName = fileName.replace(/\.[^/.]+$/, "");
+      document.getElementById("excelProjectName").value = cleanName;
+      document.getElementById("excelFileInfo").textContent =
+        `Archivo: ${fileName} (${rows.length} filas detectadas)`;
+
+      // Detectar cabeceras o primera fila con datos
+      const sampleRow = rows.find((r) => r.some((cell) => String(cell).trim() !== "")) || rows[0];
+      const numCols = Math.max(...rows.slice(0, 20).map((r) => r.length));
+
+      const refSelect = document.getElementById("refColSelect");
+      const descSelect = document.getElementById("descColSelect");
+      refSelect.innerHTML = "";
+      descSelect.innerHTML = "";
+
+      // Autodetectar qué columna contiene referencias tipo VAG (9-11 alfanuméricos)
+      let guessedRefCol = 0;
+      const vagRegex = /^[A-Z0-9]{3}[\s\-]?[0-9]{3}[\s\-]?[0-9]{3}([A-Z0-9]{1,3})?$/i;
+      for (let c = 0; c < numCols; c++) {
+        let hits = 0;
+        for (let r = 0; r < Math.min(rows.length, 30); r++) {
+          const val = String(rows[r][c] || "").trim();
+          if (vagRegex.test(val)) hits++;
+        }
+        if (hits >= 2) {
+          guessedRefCol = c;
+          break;
+        }
+      }
+      const guessedDescCol = Math.min(guessedRefCol + 1, numCols - 1);
+
+      for (let c = 0; c < numCols; c++) {
+        const colLetter = XLSX.utils.encode_col(c);
+        const previewText = String(sampleRow[c] || "").substring(0, 28);
+        const label = `Columna ${colLetter} (${previewText || "vacía"})`;
+
+        const opt1 = new Option(label, c);
+        if (c === guessedRefCol) opt1.selected = true;
+        refSelect.add(opt1);
+
+        const opt2 = new Option(label, c);
+        if (c === guessedDescCol) opt2.selected = true;
+        descSelect.add(opt2);
+      }
+
+      document.getElementById("excelModal").classList.add("open");
+    }
+
+    async function confirmExcelImport() {
+      const name = document.getElementById("excelProjectName").value.trim() || "Listado Excel";
+      const refCol = parseInt(document.getElementById("refColSelect").value, 10);
+      const descCol = parseInt(document.getElementById("descColSelect").value, 10);
+
+      const items = [];
+      for (let i = 0; i < pendingExcelRows.length; i++) {
+        const row = pendingExcelRows[i];
+        const rawRef = String(row[refCol] || "").trim();
+        const rawDesc = String(row[descCol] || "").trim();
+
+        // Ignorar filas vacías o cabeceras típicas
+        if (!rawRef) continue;
+        if (i === 0 && /^(ref|referencia|part|número|codigo)/i.test(rawRef)) continue;
+
+        items.push({
+          row: i + 1,
+          ref: rawRef,
+          desc: rawDesc || "Sin descripción"
+        });
+      }
+
+      if (items.length === 0) {
+        alert("No se encontraron referencias válidas en la columna seleccionada.");
+        return;
+      }
+
+      const newProject = {
+        id: "proj-" + Date.now(),
+        name,
+        sourceType: "excel",
+        paperImage: null,
+        items
+      };
+
+      await saveProjectDB(newProject);
+      projects.unshift(newProject);
+      closeModal("excelModal");
+      renderProjectSelector(newProject.id);
+      switchProject(newProject.id);
+    }
+
+    // ==========================================
+    // 7. VISIÓN IA GEMINI (ETIQUETAS Y LISTADOS EN PAPEL)
+    // ==========================================
+    function getGeminiConfig() {
+      return {
+        apiKey: localStorage.getItem("pf_gemini_key") || "",
+        model: localStorage.getItem("pf_gemini_model") || "gemini-2.5-flash"
+      };
+    }
+
+    function ensureApiKey() {
+      const { apiKey } = getGeminiConfig();
+      if (!apiKey) {
+        alert("Para escanear fotos con IA necesitas introducir tu Google Gemini API Key en Ajustes (⚙️).");
+        openSettingsModal();
+        return false;
+      }
+      return true;
+    }
+
+    function triggerPartCamera() {
+      if (!ensureApiKey()) return;
+      document.getElementById("partCameraInput").value = "";
+      document.getElementById("partCameraInput").click();
+    }
+
+    function triggerPaperListCamera() {
+      if (!ensureApiKey()) return;
+      document.getElementById("paperListInput").value = "";
+      document.getElementById("paperListInput").click();
+    }
+
+    // Redimensiona imagen antes de enviar para que en 4G/5G suba en <1 segundo
+    function compressImageToBase64(file, maxWidth = 1400) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            resolve({
+              dataUrl,
+              base64: dataUrl.split(",")[1],
+              mimeType: "image/jpeg"
+            });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function callGeminiVision(base64Image, mimeType, promptText) {
+      const { apiKey, model } = getGeminiConfig();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const body = {
+        contents: [
+          {
+            parts: [
+              { text: promptText },
+              {
+                inlineData: {
+                  mimeType: mimeType,
+                  data: base64Image
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          temperature: 0.1,
+          responseMimeType: "application/json"
+        }
+      };
+
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error?.message || `Error HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      return JSON.parse(rawText);
+    }
+
+    // Escanear etiqueta o serigrafía de pieza
+    async function handlePartPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      showLoader("Leyendo referencia de la pieza...");
+      try {
+        const { base64, mimeType } = await compressImageToBase64(file, 1280);
+        const prompt = `Analiza esta foto de una pieza de automoción (etiqueta adhesiva o serigrafía grabada).
+Extrae la referencia principal de pieza (normalmente bloques de 9 a 11 caracteres alfanuméricos tipo "5Q0 971 120 AB" o "1K0973704", ignorando fechas de fabricación, lotes o códigos internos cortos).
+Si hay varias posibles referencias en la etiqueta, inclúyelas en "candidates".
+Responde ÚNICAMENTE con este JSON:
+{
+  "primary_ref": "REFERENCIA PRINCIPAL",
+  "candidates": ["REF1", "REF2"]
+}`;
+        const result = await callGeminiVision(base64, mimeType, prompt);
+        hideLoader();
+
+        const candidates = [
+          result.primary_ref,
+          ...(Array.isArray(result.candidates) ? result.candidates : [])
+        ].filter(Boolean);
+
+        if (candidates.length === 0) {
+          alert("No se ha podido leer ninguna referencia clara en la imagen. Intenta acercar más la etiqueta.");
+          return;
+        }
+
+        // Probar cada candidato contra el listado hasta encontrar coincidencia
+        let matchedCandidate = null;
+        for (const cand of candidates) {
+          if (findPartInActiveProject(cand)) {
+            matchedCandidate = cand;
+            break;
+          }
+        }
+
+        const chosenRef = matchedCandidate || candidates[0];
+        document.getElementById("searchInput").value = chosenRef;
+        document.getElementById("clearSearchBtn").style.display = "block";
+        executePartVerification(chosenRef, `OCR Cámara: ${candidates.join(" / ")}`);
+      } catch (err) {
+        hideLoader();
+        alert("Error al analizar la pieza: " + err.message);
+      }
+    }
+
+    // Digitalizar foto de listado en papel con coordenadas espaciales
+    async function handlePaperListPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      showLoader("Digitalizando listado desde la foto...");
+      try {
+        const { dataUrl, base64, mimeType } = await compressImageToBase64(file, 1600);
+        const prompt = `Extrae todas las filas de piezas de este listado fotografiado.
+Para cada fila extrae:
+- "ref": código de referencia de la pieza (ej. "5Q0 971 120 AB")
+- "desc": descripción o denominación contigua
+- "bbox": caja delimitadora [ymin, xmin, ymax, xmax] en coordenadas normalizadas de 0 a 1000 que rodee toda la línea en la imagen.
+
+Responde ÚNICAMENTE con este JSON:
+{
+  "items": [
+    { "ref": "5Q0 971 120 AB", "desc": "Mazo de cables", "bbox": [120, 50, 155, 920] }
+  ]
+}`;
+        const result = await callGeminiVision(base64, mimeType, prompt);
+        hideLoader();
+
+        const extracted = Array.isArray(result.items) ? result.items : [];
+        if (extracted.length === 0) {
+          alert("No se detectaron referencias de piezas en la foto del listado.");
+          return;
+        }
+
+        const items = extracted.map((it, idx) => ({
+          row: idx + 1,
+          ref: String(it.ref || "").trim(),
+          desc: String(it.desc || "Sin descripción").trim(),
+          bbox: Array.isArray(it.bbox) && it.bbox.length === 4 ? it.bbox : null
+        }));
+
+        const now = new Date();
+        const timeStr = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
+        const newProject = {
+          id: "paper-" + Date.now(),
+          name: `Listado Foto (${timeStr})`,
+          sourceType: "paper",
+          paperImage: dataUrl,
+          items
+        };
+
+        await saveProjectDB(newProject);
+        projects.unshift(newProject);
+        renderProjectSelector(newProject.id);
+        switchProject(newProject.id);
+        alert(`✅ Listado digitalizado con ${items.length} piezas.`);
+      } catch (err) {
+        hideLoader();
+        alert("Error al digitalizar el listado: " + err.message);
+      }
+    }
+
+    // ==========================================
+    // 8. UTILIDADES UI Y AJUSTES
+    // ==========================================
+    function openSettingsModal() {
+      const { apiKey, model } = getGeminiConfig();
+      document.getElementById("apiKeyInput").value = apiKey;
+      document.getElementById("modelSelect").value = model;
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function saveSettings() {
+      const key = document.getElementById("apiKeyInput").value.trim();
+      const model = document.getElementById("modelSelect").value;
+      localStorage.setItem("pf_gemini_key", key);
+      localStorage.setItem("pf_gemini_model", model);
+      updateApiPill();
+      closeModal("settingsModal");
+    }
+
+    function updateApiPill() {
+      const { apiKey } = getGeminiConfig();
+      const pill = document.getElementById("apiStatusPill");
+      if (apiKey) {
+        pill.textContent = "IA: Activa ✅";
+        pill.style.color = "#34d399";
+      } else {
+        pill.textContent = "IA: Sin API Key";
+        pill.style.color = "#9ca3af";
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function showLoader(msg) {
+      document.getElementById("loaderText").textContent = msg;
+      document.getElementById("loaderOverlay").style.display = "flex";
+    }
+
+    function hideLoader() {
+      document.getElementById("loaderOverlay").style.display = "none";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
