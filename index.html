@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="PartFinder AI" />
   <meta name="theme-color" content="#090d16" />
   <title>PartFinder AI · Buscador de Piezas</title>
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=1aT395e48ltF4TPXrLNjh6etEnzBsWJ3d6YP1rTqE5zjWAFmhxK4jSGNBa-AFraG6K6Y6IJ-wxVGYf_oVrBpgtEsx4wOrYnRO9HAXzbdqPfFSBzzJbSHZ4-zY3RCH5qOeBkvOE1jym71JrWw8Px9rRBUzddm9SUs0sMRHctw4GyLyUrdlvh1xmvBkUFJ-BCw5zzQg1V_BJxaKV2qcIQH8Y1hzul8fNNXXG1VKKPPcfajBe8PLfuzvdOgEt5md8CM58xzJBhanDx_iBdB31Nn5ZWLnhsFBlGix6FAhkadYiM56z6zvyedBbuALIdooXjz" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCaVpUbGtOVFF6WkdJME1qRmtOVFppTURBd05qWXhaVGMyWVdGa09EVTFaVEF5TWpjNU16WTVOV1l3TURneFptRVNDeElIRU9maDN0aXJDQmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=deKw83AzdSQ4l9p-ivy-q0T4tX3PX9RHh_OizLKNGpmVIUmlxZ6ECEcAWdWPKi-s2KOU11XPVMm6yCsqD_t1i8IEOfzH5iCaXSPVWAOk5M8VjsPRN9glJZlEqXo384y93kmjQX3SfjXSSkq-Zp0itxLLJv1rxo6cuvZ7nYJ0Eab1GqdJLPYvmodPHxt7UsL5g_on8DmT00A-lcmVf6O-dQUp-xO3yTOIRgu1GBQfPz0r_bxoRfVpIq2S-a-EMIY4S4l0syTDo4qEP8wV8UWsr4TKZGf1Zvc5iagNblo85IsjhAnm5XIqXleznWGzjyl7" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCbU5qYzNNRFV5TnpZM05ETTBOVE0wTURBd05qWXhaVGd3T0Rrek5UTTBNREF5TWpkaFpUVmhPR1F4TURreU1UZ1NDeElIRU9maDN0aXJDQmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
     :root {
       --bg: #090d16;
       --surface: #111827;
@@ -103,6 +103,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      touch-action: manipulation;
     }
 
     .icon-btn:active { transform: scale(0.97); }
@@ -172,6 +173,7 @@
       justify-content: center;
       gap: 10px;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .btn-primary:active { transform: scale(0.98); }
@@ -189,6 +191,7 @@
       justify-content: center;
       gap: 8px;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .btn-secondary:active { background: var(--surface-2); }
@@ -522,13 +525,15 @@
           <span>Verificación de Piezas · Prototipos</span>
         </div>
       </div>
-      <button class="icon-btn" onclick="openSettingsModal()">⚙️ Ajustes</button>
+      <button type="button" id="btnSettings" class="icon-btn" onclick="openSettingsModal()">⚙️ Ajustes</button>
     </header>
 
     <div class="project-bar">
       <div class="project-row">
-        <select id="projectSelect" class="project-select" onchange="switchProject(this.value)"></select>
-        <button class="icon-btn" onclick="deleteCurrentProject()" title="Eliminar listado">🗑️</button>
+        <select id="projectSelect" class="project-select" onchange="switchProject(this.value)">
+          <option value="demo-prototipo-a">Prototipo A - Eléctrico (Demo) (15)</option>
+        </select>
+        <button type="button" class="icon-btn" onclick="deleteCurrentProject()" title="Eliminar listado">🗑️</button>
       </div>
       <div class="project-meta">
         <span id="projectSourceLabel">Origen: Listado de ejemplo</span>
@@ -537,13 +542,13 @@
     </div>
 
     <div class="actions-grid">
-      <button class="btn-primary" onclick="triggerPartCamera()">
+      <button type="button" class="btn-primary" onclick="triggerPartCamera()">
         📷 Escanear Etiqueta de Pieza
       </button>
-      <button class="btn-secondary" onclick="triggerExcelUpload()">
+      <button type="button" class="btn-secondary" onclick="triggerExcelUpload()">
         📊 Subir Excel (.xlsx / .csv)
       </button>
-      <button class="btn-secondary" onclick="triggerPaperListCamera()">
+      <button type="button" class="btn-secondary" onclick="triggerPaperListCamera()">
         📄 Foto de Listado
       </button>
     </div>
@@ -560,7 +565,7 @@
         placeholder="Buscar referencia (ej. 5Q0 971 120 AB) o texto..."
         oninput="handleSearchInput(this.value)"
       />
-      <button id="clearSearchBtn" class="clear-search" onclick="clearSearch()">✕</button>
+      <button type="button" id="clearSearchBtn" class="clear-search" onclick="clearSearch()">✕</button>
     </div>
 
     <div id="resultCard" class="result-card">
@@ -592,7 +597,23 @@
               <th>Descripción</th>
             </tr>
           </thead>
-          <tbody id="partsTableBody"></tbody>
+          <tbody id="partsTableBody">
+            <tr id="row-1" onclick="selectTableRow(1)"><td class="col-idx">1</td><td class="col-ref">5Q0 971 120 AB</td><td>Mazo de cables puerta delantera izquierda</td></tr>
+            <tr id="row-2" onclick="selectTableRow(2)"><td class="col-idx">2</td><td class="col-ref">5Q0 971 121 AC</td><td>Mazo de cables puerta delantera derecha</td></tr>
+            <tr id="row-3" onclick="selectTableRow(3)"><td class="col-idx">3</td><td class="col-ref">1K0 973 704</td><td>Carcasa conector plano 4 polos sensor ABS</td></tr>
+            <tr id="row-4" onclick="selectTableRow(4)"><td class="col-idx">4</td><td class="col-ref">8K0 973 702</td><td>Conector hembra 2 pines estanco sensor temperatura</td></tr>
+            <tr id="row-5" onclick="selectTableRow(5)"><td class="col-idx">5</td><td class="col-ref">4H0 973 713</td><td>Conector 6 polos módulo radar delantero</td></tr>
+            <tr id="row-6" onclick="selectTableRow(6)"><td class="col-idx">6</td><td class="col-ref">5Q0 937 084 CQ</td><td>Unidad de control red de a bordo (BCM High)</td></tr>
+            <tr id="row-7" onclick="selectTableRow(7)"><td class="col-idx">7</td><td class="col-ref">3Q0 907 530 AA</td><td>Interfaz de diagnóstico bus de datos (Gateway)</td></tr>
+            <tr id="row-8" onclick="selectTableRow(8)"><td class="col-idx">8</td><td class="col-ref">5WA 971 095 BF</td><td>Cableado principal paragolpes delantero PDC</td></tr>
+            <tr id="row-9" onclick="selectTableRow(9)"><td class="col-idx">9</td><td class="col-ref">1J0 973 802</td><td>Conector macho 2 polos luz matrícula LED</td></tr>
+            <tr id="row-10" onclick="selectTableRow(10)"><td class="col-idx">10</td><td class="col-ref">7P0 972 775</td><td>Portafusibles secundario caja de aguas</td></tr>
+            <tr id="row-11" onclick="selectTableRow(11)"><td class="col-idx">11</td><td class="col-ref">5Q0 959 455 BH</td><td>Electroventilador radiador principal 400W</td></tr>
+            <tr id="row-12" onclick="selectTableRow(12)"><td class="col-idx">12</td><td class="col-ref">8V0 971 671 D</td><td>Cableado antena techo GPS / Telefonía</td></tr>
+            <tr id="row-13" onclick="selectTableRow(13)"><td class="col-idx">13</td><td class="col-ref">5Q0 907 275 B</td><td>Sensor presión neumáticos TPMS 433MHz</td></tr>
+            <tr id="row-14" onclick="selectTableRow(14)"><td class="col-idx">14</td><td class="col-ref">4F0 972 708</td><td>Conector 8 polos espejo retrovisor calefactable</td></tr>
+            <tr id="row-15" onclick="selectTableRow(15)"><td class="col-idx">15</td><td class="col-ref">5G0 971 584 F</td><td>Mazo cables multifunción volante con levas</td></tr>
+          </tbody>
         </table>
       </div>
     </div>
@@ -622,8 +643,8 @@
         </select>
       </div>
       <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeModal('settingsModal')">Cancelar</button>
-        <button class="btn-save" onclick="saveSettings()">Guardar</button>
+        <button type="button" class="btn-cancel" onclick="closeModal('settingsModal')">Cancelar</button>
+        <button type="button" class="btn-save" onclick="saveSettings()">Guardar</button>
       </div>
     </div>
   </div>
@@ -646,8 +667,8 @@
         <select id="descColSelect" class="form-control"></select>
       </div>
       <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeModal('excelModal')">Cancelar</button>
-        <button class="btn-save" onclick="confirmExcelImport()">Cargar Listado</button>
+        <button type="button" class="btn-cancel" onclick="closeModal('excelModal')">Cancelar</button>
+        <button type="button" class="btn-save" onclick="confirmExcelImport()">Cargar Listado</button>
       </div>
     </div>
   </div>
@@ -661,9 +682,9 @@
 
   <script>
     // ==========================================
-    // 1. DATOS DE EJEMPLO (ARRANQUE INSTANTÁNEO)
+    // 1. DATOS DE EJEMPLO
     // ==========================================
-    const DEMO_PROJECT = {
+    var DEMO_PROJECT = {
       id: "demo-prototipo-a",
       name: "Prototipo A - Eléctrico (Demo)",
       sourceType: "demo",
@@ -687,17 +708,17 @@
       ]
     };
 
-    const STORAGE_KEY_PROJECTS = "pf_projects_v2";
-    const STORAGE_KEY_ACTIVE = "pf_active_project_v2";
+    var STORAGE_KEY_PROJECTS = "pf_projects_v3";
+    var STORAGE_KEY_ACTIVE = "pf_active_project_v3";
 
-    let projects = [];
-    let activeProject = null;
-    let highlightedRowNum = null;
-    let pendingExcelRows = [];
-    let sheetJsPromise = null;
+    var projects = [DEMO_PROJECT];
+    var activeProject = DEMO_PROJECT;
+    var highlightedRowNum = null;
+    var pendingExcelRows = [];
+    var sheetJsPromise = null;
 
     // ==========================================
-    // 2. ALMACENAMIENTO SEGURO PARA iOS PWA (SIN INDEXEDDB)
+    // 2. ALMACENAMIENTO VALIDADO
     // ==========================================
     function safeGetStorage(key) {
       try {
@@ -716,65 +737,74 @@
       }
     }
 
+    function isValidProject(p) {
+      return p && typeof p.id === "string" && typeof p.name === "string" && p.name.trim() !== "" && Array.isArray(p.items) && p.items.length > 0;
+    }
+
     function loadProjectsFromStorage() {
       try {
-        const raw = safeGetStorage(STORAGE_KEY_PROJECTS);
+        var raw = safeGetStorage(STORAGE_KEY_PROJECTS);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          var parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            var valid = parsed.filter(isValidProject);
+            if (valid.length > 0) return valid;
+          }
         }
       } catch (e) {}
       return [DEMO_PROJECT];
     }
 
     function persistProjects() {
-      // Guardar versión ligera (sin imágenes pesadas en base64 si excede cuota de 5MB en iOS)
-      const ok = safeSetStorage(STORAGE_KEY_PROJECTS, JSON.stringify(projects));
+      var ok = safeSetStorage(STORAGE_KEY_PROJECTS, JSON.stringify(projects));
       if (!ok) {
-        const lightProjects = projects.map((p) => ({ ...p, paperImage: null }));
+        var lightProjects = projects.map(function (p) {
+          return { id: p.id, name: p.name, sourceType: p.sourceType, paperImage: null, items: p.items };
+        });
         safeSetStorage(STORAGE_KEY_PROJECTS, JSON.stringify(lightProjects));
       }
     }
 
-    // Arranque inmediato sin esperas asíncronas ni bloqueos
     function bootApp() {
-      updateApiPill();
-      projects = loadProjectsFromStorage();
-      const savedActive = safeGetStorage(STORAGE_KEY_ACTIVE) || projects[0].id;
-      renderProjectSelector(savedActive);
-      switchProject(savedActive);
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", bootApp);
-    } else {
-      bootApp();
+      try {
+        updateApiPill();
+        projects = loadProjectsFromStorage();
+        var savedActive = safeGetStorage(STORAGE_KEY_ACTIVE) || projects[0].id;
+        renderProjectSelector(savedActive);
+        switchProject(savedActive);
+      } catch (err) {
+        projects = [DEMO_PROJECT];
+        activeProject = DEMO_PROJECT;
+        renderProjectSelector(DEMO_PROJECT.id);
+        renderTable(DEMO_PROJECT.items);
+      }
     }
 
     // ==========================================
     // 3. GESTIÓN DE PROYECTOS
     // ==========================================
     function renderProjectSelector(selectedId) {
-      const sel = document.getElementById("projectSelect");
+      var sel = document.getElementById("projectSelect");
+      if (!sel) return;
       sel.innerHTML = "";
-      projects.forEach((p) => {
-        const opt = document.createElement("option");
+      projects.forEach(function (p) {
+        var opt = document.createElement("option");
         opt.value = p.id;
-        opt.textContent = `${p.name} (${p.items.length})`;
+        opt.textContent = p.name + " (" + p.items.length + ")";
         if (p.id === selectedId) opt.selected = true;
         sel.appendChild(opt);
       });
     }
 
     function switchProject(id) {
-      activeProject = projects.find((p) => p.id === id) || projects[0];
+      activeProject = projects.find(function (p) { return p.id === id; }) || projects[0] || DEMO_PROJECT;
       safeSetStorage(STORAGE_KEY_ACTIVE, activeProject.id);
       highlightedRowNum = null;
       document.getElementById("resultCard").style.display = "none";
       document.getElementById("searchInput").value = "";
       document.getElementById("clearSearchBtn").style.display = "none";
 
-      const sourceMap = {
+      var sourceMap = {
         demo: "Origen: Listado de ejemplo",
         excel: "Origen: Archivo Excel / CSV",
         paper: "Origen: Foto de listado en papel"
@@ -782,7 +812,7 @@
       document.getElementById("projectSourceLabel").textContent =
         sourceMap[activeProject.sourceType] || "Origen: Local";
       document.getElementById("projectCountBadge").textContent =
-        `${activeProject.items.length} piezas`;
+        activeProject.items.length + " piezas";
 
       renderTable(activeProject.items);
     }
@@ -792,8 +822,8 @@
         alert("Debe haber al menos un listado cargado. Sube otro archivo antes de borrar este.");
         return;
       }
-      if (!confirm(`¿Eliminar el listado "${activeProject.name}"?`)) return;
-      projects = projects.filter((p) => p.id !== activeProject.id);
+      if (!confirm('¿Eliminar el listado "' + activeProject.name + '"?')) return;
+      projects = projects.filter(function (p) { return p.id !== activeProject.id; });
       persistProjects();
       renderProjectSelector(projects[0].id);
       switchProject(projects[0].id);
@@ -810,16 +840,16 @@
 
     function levenshtein(a, b) {
       if (Math.abs(a.length - b.length) > 2) return 99;
-      const matrix = Array.from({ length: a.length + 1 }, () => []);
-      for (let i = 0; i <= a.length; i++) matrix[i][0] = i;
-      for (let j = 0; j <= b.length; j++) matrix[0][j] = j;
-      for (let i = 1; i <= a.length; i++) {
-        for (let j = 1; j <= b.length; j++) {
-          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          matrix[i][j] = Math.min(
-            matrix[i - 1][j] + 1,
-            matrix[i][j - 1] + 1,
-            matrix[i - 1][j - 1] + cost
+      var matrix = [];
+      for (var i = 0; i <= a.length; i++) matrix[i] = [i];
+      for (var j = 0; j <= b.length; j++) matrix[0][j] = j;
+      for (var i2 = 1; i2 <= a.length; i2++) {
+        for (var j2 = 1; j2 <= b.length; j2++) {
+          var cost = a[i2 - 1] === b[j2 - 1] ? 0 : 1;
+          matrix[i2][j2] = Math.min(
+            matrix[i2 - 1][j2] + 1,
+            matrix[i2][j2 - 1] + 1,
+            matrix[i2 - 1][j2 - 1] + cost
           );
         }
       }
@@ -827,26 +857,27 @@
     }
 
     function findPartInActiveProject(queryRef) {
-      const target = normalizeRef(queryRef);
+      var target = normalizeRef(queryRef);
       if (!target) return null;
 
-      let exact = activeProject.items.find((item) => normalizeRef(item.ref) === target);
+      var exact = activeProject.items.find(function (item) { return normalizeRef(item.ref) === target; });
       if (exact) return { item: exact, matchType: "exact" };
 
       if (target.length >= 8) {
-        let partial = activeProject.items.find((item) => {
-          const normItem = normalizeRef(item.ref);
-          return normItem.length >= 8 && (target.includes(normItem) || normItem.includes(target));
+        var partial = activeProject.items.find(function (item) {
+          var normItem = normalizeRef(item.ref);
+          return normItem.length >= 8 && (target.indexOf(normItem) !== -1 || normItem.indexOf(target) !== -1);
         });
         if (partial) return { item: partial, matchType: "partial" };
       }
 
       if (target.length >= 8) {
-        let bestFuzzy = null;
-        let minDist = 2;
-        for (const item of activeProject.items) {
-          const normItem = normalizeRef(item.ref);
-          const dist = levenshtein(target, normItem);
+        var bestFuzzy = null;
+        var minDist = 2;
+        for (var i = 0; i < activeProject.items.length; i++) {
+          var item = activeProject.items[i];
+          var normItem = normalizeRef(item.ref);
+          var dist = levenshtein(target, normItem);
           if (dist < minDist) {
             minDist = dist;
             bestFuzzy = item;
@@ -858,32 +889,34 @@
       return null;
     }
 
-    function executePartVerification(queryRef, sourceNote = "") {
-      const match = findPartInActiveProject(queryRef);
-      const card = document.getElementById("resultCard");
-      const statusEl = document.getElementById("resultStatus");
-      const rowTagEl = document.getElementById("resultRowTag");
-      const refEl = document.getElementById("resultRef");
-      const descEl = document.getElementById("resultDesc");
-      const subNoteEl = document.getElementById("resultSubNote");
-      const paperViewer = document.getElementById("paperViewer");
+    function executePartVerification(queryRef, sourceNote) {
+      sourceNote = sourceNote || "";
+      var match = findPartInActiveProject(queryRef);
+      var card = document.getElementById("resultCard");
+      var statusEl = document.getElementById("resultStatus");
+      var rowTagEl = document.getElementById("resultRowTag");
+      var refEl = document.getElementById("resultRef");
+      var descEl = document.getElementById("resultDesc");
+      var subNoteEl = document.getElementById("resultSubNote");
+      var paperViewer = document.getElementById("paperViewer");
 
       card.style.display = "block";
       paperViewer.style.display = "none";
 
       if (match) {
-        const { item, matchType } = match;
+        var item = match.item;
+        var matchType = match.matchType;
         card.className = "result-card result-found";
         statusEl.textContent =
           matchType === "exact"
             ? "✅ PIEZA LOCALIZADA EN EL LISTADO"
             : "✅ COINCIDENCIA ENCONTRADA (VERIFICAR)";
         rowTagEl.style.display = "inline-block";
-        rowTagEl.textContent = `Fila #${item.row}`;
+        rowTagEl.textContent = "Fila #" + item.row;
         refEl.textContent = item.ref;
         descEl.textContent = item.desc || "(Sin descripción)";
         subNoteEl.textContent = sourceNote
-          ? `Lectura detectada: ${sourceNote}`
+          ? "Lectura detectada: " + sourceNote
           : "Fila remarcada automáticamente en la tabla inferior.";
 
         highlightedRowNum = item.row;
@@ -891,10 +924,10 @@
         scrollToHighlightedRow(item.row);
 
         if (activeProject.sourceType === "paper" && activeProject.paperImage && item.bbox) {
-          const img = document.getElementById("paperImg");
-          const box = document.getElementById("bboxHighlight");
+          var img = document.getElementById("paperImg");
+          var box = document.getElementById("bboxHighlight");
           img.src = activeProject.paperImage;
-          const [ymin, xmin, ymax, xmax] = item.bbox;
+          var ymin = item.bbox[0], xmin = item.bbox[1], ymax = item.bbox[2], xmax = item.bbox[3];
           box.style.top = (ymin / 10) + "%";
           box.style.left = (xmin / 10) + "%";
           box.style.height = ((ymax - ymin) / 10) + "%";
@@ -906,7 +939,7 @@
         statusEl.textContent = "❌ PIEZA NO ENCONTRADA EN ESTE LISTADO";
         rowTagEl.style.display = "none";
         refEl.textContent = queryRef.toUpperCase();
-        descEl.textContent = `Esta referencia no figura en "${activeProject.name}".`;
+        descEl.textContent = 'Esta referencia no figura en "' + activeProject.name + '".';
         subNoteEl.textContent = sourceNote || "Comprueba si tienes seleccionado el listado de coche correcto.";
         highlightedRowNum = null;
         renderTable(activeProject.items);
@@ -914,21 +947,22 @@
     }
 
     // ==========================================
-    // 5. RENDERIZADO DE TABLA (4.500+ FILAS FLUIDO)
+    // 5. RENDERIZADO DE TABLA
     // ==========================================
     function renderTable(items) {
-      const tbody = document.getElementById("partsTableBody");
-      const visibleLabel = document.getElementById("visibleRowsLabel");
+      var tbody = document.getElementById("partsTableBody");
+      var visibleLabel = document.getElementById("visibleRowsLabel");
+      if (!tbody) return;
 
-      const MAX_DOM_ROWS = 500;
-      let displayItems = items;
-      let truncated = false;
+      var MAX_DOM_ROWS = 500;
+      var displayItems = items;
+      var truncated = false;
 
       if (items.length > MAX_DOM_ROWS) {
         truncated = true;
         if (highlightedRowNum) {
-          const idx = items.findIndex((i) => i.row === highlightedRowNum);
-          const start = Math.max(0, idx - 150);
+          var idx = items.findIndex(function (i) { return i.row === highlightedRowNum; });
+          var start = Math.max(0, idx - 150);
           displayItems = items.slice(start, start + MAX_DOM_ROWS);
         } else {
           displayItems = items.slice(0, MAX_DOM_ROWS);
@@ -936,46 +970,46 @@
       }
 
       visibleLabel.textContent = truncated
-        ? `Mostrando ${displayItems.length} de ${items.length}`
-        : `Mostrando ${items.length}`;
+        ? "Mostrando " + displayItems.length + " de " + items.length
+        : "Mostrando " + items.length;
 
-      const htmlParts = new Array(displayItems.length);
-      for (let i = 0; i < displayItems.length; i++) {
-        const item = displayItems[i];
-        const isHl = item.row === highlightedRowNum ? ' class="highlighted-row"' : "";
-        htmlParts[i] = `<tr id="row-${item.row}"${isHl} onclick="selectTableRow(${item.row})">
-          <td class="col-idx">${item.row}</td>
-          <td class="col-ref">${escapeHtml(item.ref)}</td>
-          <td>${escapeHtml(item.desc)}</td>
-        </tr>`;
+      var htmlParts = new Array(displayItems.length);
+      for (var i = 0; i < displayItems.length; i++) {
+        var item = displayItems[i];
+        var isHl = item.row === highlightedRowNum ? ' class="highlighted-row"' : "";
+        htmlParts[i] = '<tr id="row-' + item.row + '"' + isHl + ' onclick="selectTableRow(' + item.row + ')">' +
+          '<td class="col-idx">' + item.row + '</td>' +
+          '<td class="col-ref">' + escapeHtml(item.ref) + '</td>' +
+          '<td>' + escapeHtml(item.desc) + '</td>' +
+        '</tr>';
       }
       tbody.innerHTML = htmlParts.join("");
     }
 
     function scrollToHighlightedRow(rowNum) {
-      requestAnimationFrame(() => {
-        const rowEl = document.getElementById(`row-${rowNum}`);
-        const container = document.getElementById("tableScrollContainer");
+      requestAnimationFrame(function () {
+        var rowEl = document.getElementById("row-" + rowNum);
+        var container = document.getElementById("tableScrollContainer");
         if (rowEl && container) {
-          const offsetTop = rowEl.offsetTop - container.clientHeight / 2 + rowEl.clientHeight / 2;
+          var offsetTop = rowEl.offsetTop - container.clientHeight / 2 + rowEl.clientHeight / 2;
           container.scrollTo({ top: Math.max(0, offsetTop), behavior: "smooth" });
         }
       });
     }
 
     function selectTableRow(rowNum) {
-      const item = activeProject.items.find((i) => i.row === rowNum);
+      var item = activeProject.items.find(function (i) { return i.row === rowNum; });
       if (item) {
         executePartVerification(item.ref, "Selección manual en listado");
       }
     }
 
     function handleSearchInput(val) {
-      const clearBtn = document.getElementById("clearSearchBtn");
+      var clearBtn = document.getElementById("clearSearchBtn");
       clearBtn.style.display = val ? "block" : "none";
 
-      const q = val.trim().toLowerCase();
-      const qNorm = normalizeRef(val);
+      var q = val.trim().toLowerCase();
+      var qNorm = normalizeRef(val);
 
       if (!q) {
         highlightedRowNum = null;
@@ -984,21 +1018,21 @@
         return;
       }
 
-      const filtered = activeProject.items.filter((item) => {
-        const refMatch = normalizeRef(item.ref).includes(qNorm) && qNorm.length > 0;
-        const descMatch = (item.desc || "").toLowerCase().includes(q);
+      var filtered = activeProject.items.filter(function (item) {
+        var refMatch = normalizeRef(item.ref).indexOf(qNorm) !== -1 && qNorm.length > 0;
+        var descMatch = (item.desc || "").toLowerCase().indexOf(q) !== -1;
         return refMatch || descMatch;
       });
 
-      const exactMatch = activeProject.items.find((i) => normalizeRef(i.ref) === qNorm && qNorm.length >= 6);
+      var exactMatch = activeProject.items.find(function (i) { return normalizeRef(i.ref) === qNorm && qNorm.length >= 6; });
       if (exactMatch) {
         highlightedRowNum = exactMatch.row;
-        const card = document.getElementById("resultCard");
+        var card = document.getElementById("resultCard");
         card.style.display = "block";
         card.className = "result-card result-found";
         document.getElementById("resultStatus").textContent = "✅ PIEZA LOCALIZADA EN EL LISTADO";
         document.getElementById("resultRowTag").style.display = "inline-block";
-        document.getElementById("resultRowTag").textContent = `Fila #${exactMatch.row}`;
+        document.getElementById("resultRowTag").textContent = "Fila #" + exactMatch.row;
         document.getElementById("resultRef").textContent = exactMatch.ref;
         document.getElementById("resultDesc").textContent = exactMatch.desc;
         document.getElementById("resultSubNote").textContent = "Búsqueda directa";
@@ -1010,7 +1044,7 @@
     }
 
     function clearSearch() {
-      const input = document.getElementById("searchInput");
+      var input = document.getElementById("searchInput");
       input.value = "";
       handleSearchInput("");
       input.focus();
@@ -1023,20 +1057,20 @@
       if (window.XLSX) return Promise.resolve(window.XLSX);
       if (sheetJsPromise) return sheetJsPromise;
 
-      sheetJsPromise = new Promise((resolve, reject) => {
-        const script = document.createElement("script");
+      sheetJsPromise = new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
         script.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
         script.async = true;
-        const timer = setTimeout(() => {
+        var timer = setTimeout(function () {
           sheetJsPromise = null;
           reject(new Error("Tiempo de espera agotado al descargar el lector Excel. Prueba guardar el Excel como CSV."));
         }, 12000);
 
-        script.onload = () => {
+        script.onload = function () {
           clearTimeout(timer);
           resolve(window.XLSX);
         };
-        script.onerror = () => {
+        script.onerror = function () {
           clearTimeout(timer);
           sheetJsPromise = null;
           reject(new Error("No se pudo cargar el módulo Excel sin conexión. Puedes subir el archivo en formato .CSV."));
@@ -1048,16 +1082,17 @@
     }
 
     function parseCSVText(text) {
-      const lines = text.split(/?
-/).filter((l) => l.trim() !== "");
+      var lines = text.split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
       if (lines.length === 0) return [];
-      const sep = (lines[0].match(/;/g) || []).length >= (lines[0].match(/,/g) || []).length ? ";" : ",";
-      return lines.map((line) => line.split(sep).map((cell) => cell.replace(/^"|"$/g, "").trim()));
+      var sep = (lines[0].match(/;/g) || []).length >= (lines[0].match(/,/g) || []).length ? ";" : ",";
+      return lines.map(function (line) {
+        return line.split(sep).map(function (cell) { return cell.replace(/^"|"$/g, "").trim(); });
+      });
     }
 
     function encodeColLetter(idx) {
-      let s = "";
-      let n = idx;
+      var s = "";
+      var n = idx;
       while (n >= 0) {
         s = String.fromCharCode((n % 26) + 65) + s;
         n = Math.floor(n / 26) - 1;
@@ -1066,27 +1101,28 @@
     }
 
     function triggerExcelUpload() {
-      document.getElementById("excelFileInput").value = "";
-      document.getElementById("excelFileInput").click();
+      var inp = document.getElementById("excelFileInput");
+      inp.value = "";
+      inp.click();
     }
 
     async function handleExcelFile(event) {
-      const file = event.target.files[0];
+      var file = event.target.files[0];
       if (!file) return;
 
-      const isCSV = /\.(csv|txt)$/i.test(file.name);
+      var isCSV = /\.(csv|txt)$/i.test(file.name);
       showLoader("Leyendo listado...", file.name);
 
       try {
-        let rows = [];
+        var rows = [];
         if (isCSV) {
-          const text = await file.text();
+          var text = await file.text();
           rows = parseCSVText(text);
         } else {
-          const XLSXLib = await loadSheetJSLibrary();
-          const buffer = await file.arrayBuffer();
-          const workbook = XLSXLib.read(new Uint8Array(buffer), { type: "array" });
-          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          var XLSXLib = await loadSheetJSLibrary();
+          var buffer = await file.arrayBuffer();
+          var workbook = XLSXLib.read(new Uint8Array(buffer), { type: "array" });
+          var sheet = workbook.Sheets[workbook.SheetNames[0]];
           rows = XLSXLib.utils.sheet_to_json(sheet, { header: 1, defval: "" });
         }
 
@@ -1105,25 +1141,27 @@
     }
 
     function setupExcelColumnModal(fileName, rows) {
-      const cleanName = fileName.replace(/\.[^/.]+$/, "");
+      var cleanName = fileName.replace(/\.[^/.]+$/, "");
       document.getElementById("excelProjectName").value = cleanName;
       document.getElementById("excelFileInfo").textContent =
-        `Archivo: ${fileName} (${rows.length} filas detectadas)`;
+        "Archivo: " + fileName + " (" + rows.length + " filas detectadas)";
 
-      const sampleRow = rows.find((r) => r.some((cell) => String(cell).trim() !== "")) || rows[0];
-      const numCols = Math.max(...rows.slice(0, 20).map((r) => r.length));
+      var sampleRow = rows.find(function (r) {
+        return r.some(function (cell) { return String(cell).trim() !== ""; });
+      }) || rows[0];
+      var numCols = Math.max.apply(null, rows.slice(0, 20).map(function (r) { return r.length; }));
 
-      const refSelect = document.getElementById("refColSelect");
-      const descSelect = document.getElementById("descColSelect");
+      var refSelect = document.getElementById("refColSelect");
+      var descSelect = document.getElementById("descColSelect");
       refSelect.innerHTML = "";
       descSelect.innerHTML = "";
 
-      let guessedRefCol = 0;
-      const vagRegex = /^[A-Z0-9]{3}[\s\-]?[0-9]{3}[\s\-]?[0-9]{3}([A-Z0-9]{1,3})?$/i;
-      for (let c = 0; c < numCols; c++) {
-        let hits = 0;
-        for (let r = 0; r < Math.min(rows.length, 30); r++) {
-          const val = String(rows[r][c] || "").trim();
+      var guessedRefCol = 0;
+      var vagRegex = /^[A-Z0-9]{3}[\s\-]?[0-9]{3}[\s\-]?[0-9]{3}([A-Z0-9]{1,3})?$/i;
+      for (var c = 0; c < numCols; c++) {
+        var hits = 0;
+        for (var r = 0; r < Math.min(rows.length, 30); r++) {
+          var val = String(rows[r][c] || "").trim();
           if (vagRegex.test(val)) hits++;
         }
         if (hits >= 2) {
@@ -1131,19 +1169,19 @@
           break;
         }
       }
-      const guessedDescCol = Math.min(guessedRefCol + 1, numCols - 1);
+      var guessedDescCol = Math.min(guessedRefCol + 1, numCols - 1);
 
-      for (let c = 0; c < numCols; c++) {
-        const colLetter = encodeColLetter(c);
-        const previewText = String(sampleRow[c] || "").substring(0, 28);
-        const label = `Columna ${colLetter} (${previewText || "vacía"})`;
+      for (var c2 = 0; c2 < numCols; c2++) {
+        var colLetter = encodeColLetter(c2);
+        var previewText = String(sampleRow[c2] || "").substring(0, 28);
+        var label = "Columna " + colLetter + " (" + (previewText || "vacía") + ")";
 
-        const opt1 = new Option(label, c);
-        if (c === guessedRefCol) opt1.selected = true;
+        var opt1 = new Option(label, c2);
+        if (c2 === guessedRefCol) opt1.selected = true;
         refSelect.add(opt1);
 
-        const opt2 = new Option(label, c);
-        if (c === guessedDescCol) opt2.selected = true;
+        var opt2 = new Option(label, c2);
+        if (c2 === guessedDescCol) opt2.selected = true;
         descSelect.add(opt2);
       }
 
@@ -1151,15 +1189,15 @@
     }
 
     function confirmExcelImport() {
-      const name = document.getElementById("excelProjectName").value.trim() || "Listado Excel";
-      const refCol = parseInt(document.getElementById("refColSelect").value, 10);
-      const descCol = parseInt(document.getElementById("descColSelect").value, 10);
+      var name = document.getElementById("excelProjectName").value.trim() || "Listado Excel";
+      var refCol = parseInt(document.getElementById("refColSelect").value, 10);
+      var descCol = parseInt(document.getElementById("descColSelect").value, 10);
 
-      const items = [];
-      for (let i = 0; i < pendingExcelRows.length; i++) {
-        const row = pendingExcelRows[i];
-        const rawRef = String(row[refCol] || "").trim();
-        const rawDesc = String(row[descCol] || "").trim();
+      var items = [];
+      for (var i = 0; i < pendingExcelRows.length; i++) {
+        var row = pendingExcelRows[i];
+        var rawRef = String(row[refCol] || "").trim();
+        var rawDesc = String(row[descCol] || "").trim();
 
         if (!rawRef) continue;
         if (i === 0 && /^(ref|referencia|part|número|codigo)/i.test(rawRef)) continue;
@@ -1176,12 +1214,12 @@
         return;
       }
 
-      const newProject = {
+      var newProject = {
         id: "proj-" + Date.now(),
-        name,
+        name: name,
         sourceType: "excel",
         paperImage: null,
-        items
+        items: items
       };
 
       projects.unshift(newProject);
@@ -1202,8 +1240,8 @@
     }
 
     function ensureApiKey() {
-      const { apiKey } = getGeminiConfig();
-      if (!apiKey) {
+      var cfg = getGeminiConfig();
+      if (!cfg.apiKey) {
         alert("Para escanear fotos con IA necesitas introducir tu Google Gemini API Key en Ajustes (⚙️).");
         openSettingsModal();
         return false;
@@ -1213,31 +1251,34 @@
 
     function triggerPartCamera() {
       if (!ensureApiKey()) return;
-      document.getElementById("partCameraInput").value = "";
-      document.getElementById("partCameraInput").click();
+      var inp = document.getElementById("partCameraInput");
+      inp.value = "";
+      inp.click();
     }
 
     function triggerPaperListCamera() {
       if (!ensureApiKey()) return;
-      document.getElementById("paperListInput").value = "";
-      document.getElementById("paperListInput").click();
+      var inp = document.getElementById("paperListInput");
+      inp.value = "";
+      inp.click();
     }
 
-    function compressImageToBase64(file, maxWidth = 1400) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement("canvas");
+    function compressImageToBase64(file, maxWidth) {
+      maxWidth = maxWidth || 1400;
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          var img = new Image();
+          img.onload = function () {
+            var scale = Math.min(1, maxWidth / img.width);
+            var canvas = document.createElement("canvas");
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
+            var ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            var dataUrl = canvas.toDataURL("image/jpeg", 0.85);
             resolve({
-              dataUrl,
+              dataUrl: dataUrl,
               base64: dataUrl.split(",")[1],
               mimeType: "image/jpeg"
             });
@@ -1251,10 +1292,10 @@
     }
 
     async function callGeminiVision(base64Image, mimeType, promptText) {
-      const { apiKey, model } = getGeminiConfig();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      var cfg = getGeminiConfig();
+      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + cfg.model + ":generateContent?key=" + encodeURIComponent(cfg.apiKey);
 
-      const body = {
+      var body = {
         contents: [
           {
             parts: [
@@ -1274,62 +1315,52 @@
         }
       };
 
-      const res = await fetch(url, {
+      var res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
       });
 
       if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.error?.message || `Error HTTP ${res.status}`);
+        var errData = await res.json().catch(function () { return {}; });
+        throw new Error((errData.error && errData.error.message) || ("Error HTTP " + res.status));
       }
 
-      const data = await res.json();
-      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      var data = await res.json();
+      var rawText = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "{}";
       return JSON.parse(rawText);
     }
 
     async function handlePartPhoto(event) {
-      const file = event.target.files[0];
+      var file = event.target.files[0];
       if (!file) return;
 
       showLoader("Leyendo referencia de la pieza...", "Analizando etiqueta o serigrafía");
       try {
-        const { base64, mimeType } = await compressImageToBase64(file, 1280);
-        const prompt = `Analiza esta foto de una pieza de automoción (etiqueta adhesiva o serigrafía grabada).
-Extrae la referencia principal de pieza (normalmente bloques de 9 a 11 caracteres alfanuméricos tipo "5Q0 971 120 AB" o "1K0973704", ignorando fechas de fabricación, lotes o códigos internos cortos).
-Si hay varias posibles referencias en la etiqueta, inclúyelas en "candidates".
-Responde ÚNICAMENTE con este JSON:
-{
-  "primary_ref": "REFERENCIA PRINCIPAL",
-  "candidates": ["REF1", "REF2"]
-}`;
-        const result = await callGeminiVision(base64, mimeType, prompt);
+        var imgObj = await compressImageToBase64(file, 1280);
+        var prompt = 'Analiza esta foto de una pieza de automoción (etiqueta adhesiva o serigrafía grabada). Extrae la referencia principal de pieza (normalmente bloques de 9 a 11 caracteres alfanuméricos tipo "5Q0 971 120 AB" o "1K0973704", ignorando fechas de fabricación, lotes o códigos internos cortos). Si hay varias posibles referencias en la etiqueta, inclúyelas en "candidates". Responde ÚNICAMENTE con este JSON: {"primary_ref": "REFERENCIA PRINCIPAL", "candidates": ["REF1", "REF2"]}';
+        var result = await callGeminiVision(imgObj.base64, imgObj.mimeType, prompt);
         hideLoader();
 
-        const candidates = [
-          result.primary_ref,
-          ...(Array.isArray(result.candidates) ? result.candidates : [])
-        ].filter(Boolean);
+        var candidates = [result.primary_ref].concat(Array.isArray(result.candidates) ? result.candidates : []).filter(Boolean);
 
         if (candidates.length === 0) {
           alert("No se ha podido leer ninguna referencia clara en la imagen. Intenta acercar más la etiqueta.");
           return;
         }
 
-        let matchedCandidate = null;
-        for (const cand of candidates) {
-          if (findPartInActiveProject(cand)) {
-            matchedCandidate = cand;
+        var matchedCandidate = null;
+        for (var i = 0; i < candidates.length; i++) {
+          if (findPartInActiveProject(candidates[i])) {
+            matchedCandidate = candidates[i];
             break;
           }
         }
 
-        const chosenRef = matchedCandidate || candidates[0];
+        var chosenRef = matchedCandidate || candidates[0];
         document.getElementById("searchInput").value = chosenRef;
         document.getElementById("clearSearchBtn").style.display = "block";
-        executePartVerification(chosenRef, `OCR Cámara: ${candidates.join(" / ")}`);
+        executePartVerification(chosenRef, "OCR Cámara: " + candidates.join(" / "));
       } catch (err) {
         hideLoader();
         alert("Error al analizar la pieza: " + err.message);
@@ -1337,55 +1368,46 @@ Responde ÚNICAMENTE con este JSON:
     }
 
     async function handlePaperListPhoto(event) {
-      const file = event.target.files[0];
+      var file = event.target.files[0];
       if (!file) return;
 
       showLoader("Digitalizando listado desde la foto...", "Extrayendo referencias y posiciones");
       try {
-        const { dataUrl, base64, mimeType } = await compressImageToBase64(file, 1600);
-        const prompt = `Extrae todas las filas de piezas de este listado fotografiado.
-Para cada fila extrae:
-- "ref": código de referencia de la pieza (ej. "5Q0 971 120 AB")
-- "desc": descripción o denominación contigua
-- "bbox": caja delimitadora [ymin, xmin, ymax, xmax] en coordenadas normalizadas de 0 a 1000 que rodee toda la línea en la imagen.
-
-Responde ÚNICAMENTE con este JSON:
-{
-  "items": [
-    { "ref": "5Q0 971 120 AB", "desc": "Mazo de cables", "bbox": [120, 50, 155, 920] }
-  ]
-}`;
-        const result = await callGeminiVision(base64, mimeType, prompt);
+        var imgObj = await compressImageToBase64(file, 1600);
+        var prompt = 'Extrae todas las filas de piezas de este listado fotografiado. Para cada fila extrae: "ref" (código de referencia de la pieza, ej. "5Q0 971 120 AB"), "desc" (descripción o denominación contigua), "bbox" (caja delimitadora [ymin, xmin, ymax, xmax] en coordenadas normalizadas de 0 a 1000 que rodee toda la línea en la imagen). Responde ÚNICAMENTE con este JSON: {"items": [{"ref": "5Q0 971 120 AB", "desc": "Mazo de cables", "bbox": [120, 50, 155, 920]}]}';
+        var result = await callGeminiVision(imgObj.base64, imgObj.mimeType, prompt);
         hideLoader();
 
-        const extracted = Array.isArray(result.items) ? result.items : [];
+        var extracted = Array.isArray(result.items) ? result.items : [];
         if (extracted.length === 0) {
           alert("No se detectaron referencias de piezas en la foto del listado.");
           return;
         }
 
-        const items = extracted.map((it, idx) => ({
-          row: idx + 1,
-          ref: String(it.ref || "").trim(),
-          desc: String(it.desc || "Sin descripción").trim(),
-          bbox: Array.isArray(it.bbox) && it.bbox.length === 4 ? it.bbox : null
-        }));
+        var items = extracted.map(function (it, idx) {
+          return {
+            row: idx + 1,
+            ref: String(it.ref || "").trim(),
+            desc: String(it.desc || "Sin descripción").trim(),
+            bbox: Array.isArray(it.bbox) && it.bbox.length === 4 ? it.bbox : null
+          };
+        });
 
-        const now = new Date();
-        const timeStr = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
-        const newProject = {
+        var now = new Date();
+        var timeStr = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+        var newProject = {
           id: "paper-" + Date.now(),
-          name: `Listado Foto (${timeStr})`,
+          name: "Listado Foto (" + timeStr + ")",
           sourceType: "paper",
-          paperImage: dataUrl,
-          items
+          paperImage: imgObj.dataUrl,
+          items: items
         };
 
         projects.unshift(newProject);
         persistProjects();
         renderProjectSelector(newProject.id);
         switchProject(newProject.id);
-        alert(`✅ Listado digitalizado con ${items.length} piezas.`);
+        alert("✅ Listado digitalizado con " + items.length + " piezas.");
       } catch (err) {
         hideLoader();
         alert("Error al digitalizar el listado: " + err.message);
@@ -1396,15 +1418,15 @@ Responde ÚNICAMENTE con este JSON:
     // 8. UTILIDADES UI
     // ==========================================
     function openSettingsModal() {
-      const { apiKey, model } = getGeminiConfig();
-      document.getElementById("apiKeyInput").value = apiKey;
-      document.getElementById("modelSelect").value = model;
+      var cfg = getGeminiConfig();
+      document.getElementById("apiKeyInput").value = cfg.apiKey;
+      document.getElementById("modelSelect").value = cfg.model;
       document.getElementById("settingsModal").classList.add("open");
     }
 
     function saveSettings() {
-      const key = document.getElementById("apiKeyInput").value.trim();
-      const model = document.getElementById("modelSelect").value;
+      var key = document.getElementById("apiKeyInput").value.trim();
+      var model = document.getElementById("modelSelect").value;
       safeSetStorage("pf_gemini_key", key);
       safeSetStorage("pf_gemini_model", model);
       updateApiPill();
@@ -1412,9 +1434,10 @@ Responde ÚNICAMENTE con este JSON:
     }
 
     function updateApiPill() {
-      const { apiKey } = getGeminiConfig();
-      const pill = document.getElementById("apiStatusPill");
-      if (apiKey) {
+      var cfg = getGeminiConfig();
+      var pill = document.getElementById("apiStatusPill");
+      if (!pill) return;
+      if (cfg.apiKey) {
         pill.textContent = "IA: Activa ✅";
         pill.style.color = "#34d399";
       } else {
@@ -1427,9 +1450,9 @@ Responde ÚNICAMENTE con este JSON:
       document.getElementById(id).classList.remove("open");
     }
 
-    function showLoader(msg, sub = "Un momento") {
+    function showLoader(msg, sub) {
       document.getElementById("loaderText").textContent = msg;
-      document.getElementById("loaderSubText").textContent = sub;
+      document.getElementById("loaderSubText").textContent = sub || "Un momento";
       document.getElementById("loaderOverlay").style.display = "flex";
     }
 
@@ -1444,6 +1467,8 @@ Responde ÚNICAMENTE con este JSON:
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+    bootApp();
   </script>
 </body>
 </html>
