@@ -8,9 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="PartFinder AI" />
   <meta name="theme-color" content="#090d16" />
   <title>PartFinder AI · Buscador de Piezas</title>
-  <!-- SheetJS para lectura local ultrarrápida de Excel (.xlsx, .xls, .csv) -->
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=Fr18oY7PKEsIvkbKH7c8Rzef-pelCkjtZ9-AZyTcH89txfQHW9GinTD1UQZrwxwoH0YOOoMCM10qb_wfzetFxsRrXPJqt-Ey32KssUIgcFUPAB_gF1KBEItmLfkGGm6IbSPxWf9logmCR6-5mj37krm4vGOZ84XDg3QK-ixqul27JOu_OGkTViiqjpatlnYmmtvY0srH04Oq3W1h3_3mE_QBDBm09hdq9pfp30HMe4pV4BdkepEmw1hMQM863RHX3v3Pzgcjez5zXEkHdJb1Dvpw0OpcmwHMfo41aJC-XrVeWcsgTQuuuwQxQBEgEDKj" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCaE1UZzJObVUwT1RJMlltRmlNelUyTURBd05qWXhaVEU0TTJFek5UTTVaVEEwWVRRME1qTTFNV1l3TldKbU5Ea1NDeElIRU9maDN0aXJDQmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-  <style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=1aT395e48ltF4TPXrLNjh6etEnzBsWJ3d6YP1rTqE5zjWAFmhxK4jSGNBa-AFraG6K6Y6IJ-wxVGYf_oVrBpgtEsx4wOrYnRO9HAXzbdqPfFSBzzJbSHZ4-zY3RCH5qOeBkvOE1jym71JrWw8Px9rRBUzddm9SUs0sMRHctw4GyLyUrdlvh1xmvBkUFJ-BCw5zzQg1V_BJxaKV2qcIQH8Y1hzul8fNNXXG1VKKPPcfajBe8PLfuzvdOgEt5md8CM58xzJBhanDx_iBdB31Nn5ZWLnhsFBlGix6FAhkadYiM56z6zvyedBbuALIdooXjz" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCaVpUbGtOVFF6WkdJME1qRmtOVFppTURBd05qWXhaVGMyWVdGa09EVTFaVEF5TWpjNU16WTVOV1l3TURneFptRVNDeElIRU9maDN0aXJDQmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
     :root {
       --bg: #090d16;
       --surface: #111827;
@@ -19,11 +17,9 @@
       --text: #f3f4f6;
       --text-muted: #9ca3af;
       --accent: #3b82f6;
-      --accent-hover: #2563eb;
       --neon-green: #10b981;
       --neon-bg: rgba(16, 185, 129, 0.22);
       --neon-border: #34d399;
-      --warn: #f59e0b;
       --danger: #ef4444;
       --safe-top: env(safe-area-inset-top, 16px);
       --safe-bottom: env(safe-area-inset-bottom, 16px);
@@ -36,14 +32,17 @@
       padding: 0;
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    html, body {
       background-color: var(--bg);
       color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    body {
       padding-top: var(--safe-top);
       padding-bottom: calc(var(--safe-bottom) + 24px);
-      line-height: 1.45;
     }
 
     .container {
@@ -52,7 +51,6 @@
       padding: 12px 16px;
     }
 
-    /* Header */
     header {
       display: flex;
       align-items: center;
@@ -79,7 +77,6 @@
       font-weight: 800;
       font-size: 16px;
       color: #fff;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
     }
 
     .brand h1 {
@@ -108,11 +105,8 @@
       gap: 6px;
     }
 
-    .icon-btn:active {
-      transform: scale(0.97);
-    }
+    .icon-btn:active { transform: scale(0.97); }
 
-    /* Project Bar */
     .project-bar {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -157,7 +151,6 @@
       font-size: 11px;
     }
 
-    /* Main Action Buttons */
     .actions-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -179,12 +172,9 @@
       justify-content: center;
       gap: 10px;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
     }
 
-    .btn-primary:active {
-      transform: scale(0.98);
-    }
+    .btn-primary:active { transform: scale(0.98); }
 
     .btn-secondary {
       background: var(--surface);
@@ -201,11 +191,8 @@
       cursor: pointer;
     }
 
-    .btn-secondary:active {
-      background: var(--surface-2);
-    }
+    .btn-secondary:active { background: var(--surface-2); }
 
-    /* Manual / Quick Search Box */
     .search-box {
       position: relative;
       margin-bottom: 14px;
@@ -244,18 +231,11 @@
       display: none;
     }
 
-    /* Match Result Banner */
     .result-card {
       display: none;
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 16px;
-      animation: popIn 0.22s ease-out;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .result-found {
@@ -312,7 +292,6 @@
       font-weight: 700;
     }
 
-    /* Paper List Image Overlay Viewer */
     .paper-viewer {
       display: none;
       margin-top: 12px;
@@ -332,13 +311,10 @@
       position: absolute;
       border: 3px solid #10b981;
       background: rgba(16, 185, 129, 0.32);
-      box-shadow: 0 0 16px rgba(16, 185, 129, 0.85);
       border-radius: 4px;
       pointer-events: none;
-      transition: all 0.25s ease;
     }
 
-    /* Table Section */
     .table-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -389,14 +365,8 @@
       vertical-align: middle;
     }
 
-    tr {
-      cursor: pointer;
-      transition: background-color 0.15s;
-    }
-
-    tr:active {
-      background: var(--surface-2);
-    }
+    tr { cursor: pointer; }
+    tr:active { background: var(--surface-2); }
 
     tr.highlighted-row {
       background: var(--neon-bg) !important;
@@ -424,26 +394,20 @@
       color: #93c5fd;
     }
 
-    tr.highlighted-row .col-ref {
-      color: #34d399;
-    }
+    tr.highlighted-row .col-ref { color: #34d399; }
 
-    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.82);
       z-index: 50;
       align-items: flex-end;
       justify-content: center;
       padding: 12px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-sheet {
       background: var(--surface);
@@ -468,9 +432,7 @@
       margin-bottom: 16px;
     }
 
-    .form-group {
-      margin-bottom: 14px;
-    }
+    .form-group { margin-bottom: 14px; }
 
     .form-group label {
       display: block;
@@ -507,22 +469,14 @@
       border: none;
     }
 
-    .btn-cancel {
-      background: var(--surface-2);
-      color: var(--text);
-    }
+    .btn-cancel { background: var(--surface-2); color: var(--text); }
+    .btn-save { background: var(--accent); color: #fff; }
 
-    .btn-save {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    /* Loading Overlay */
     .loader-overlay {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(9, 13, 22, 0.86);
+      background: rgba(9, 13, 22, 0.88);
       z-index: 100;
       flex-direction: column;
       align-items: center;
@@ -541,13 +495,9 @@
       animation: spin 0.8s linear infinite;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .hidden-input {
-      display: none;
-    }
+    .hidden-input { display: none; }
 
     .hint-pill {
       font-size: 11px;
@@ -564,7 +514,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- Header -->
     <header>
       <div class="brand">
         <div class="brand-icon">PF</div>
@@ -573,42 +522,36 @@
           <span>Verificación de Piezas · Prototipos</span>
         </div>
       </div>
-      <button class="icon-btn" onclick="openSettingsModal()" title="Configurar API Key">
-        ⚙️ Ajustes
-      </button>
+      <button class="icon-btn" onclick="openSettingsModal()">⚙️ Ajustes</button>
     </header>
 
-    <!-- Selector de Coche / Listado -->
     <div class="project-bar">
       <div class="project-row">
         <select id="projectSelect" class="project-select" onchange="switchProject(this.value)"></select>
-        <button class="icon-btn" onclick="deleteCurrentProject()" title="Eliminar listado actual">🗑️</button>
+        <button class="icon-btn" onclick="deleteCurrentProject()" title="Eliminar listado">🗑️</button>
       </div>
       <div class="project-meta">
-        <span id="projectSourceLabel">Origen: Demo precargada</span>
+        <span id="projectSourceLabel">Origen: Listado de ejemplo</span>
         <span class="badge" id="projectCountBadge">15 piezas</span>
       </div>
     </div>
 
-    <!-- Botones Principales -->
     <div class="actions-grid">
       <button class="btn-primary" onclick="triggerPartCamera()">
         📷 Escanear Etiqueta de Pieza
       </button>
       <button class="btn-secondary" onclick="triggerExcelUpload()">
-        📊 Subir Excel (.xlsx)
+        📊 Subir Excel (.xlsx / .csv)
       </button>
       <button class="btn-secondary" onclick="triggerPaperListCamera()">
         📄 Foto de Listado
       </button>
     </div>
 
-    <!-- Inputs ocultos para Cámara y Archivos -->
     <input type="file" id="partCameraInput" class="hidden-input" accept="image/*" capture="environment" onchange="handlePartPhoto(event)" />
-    <input type="file" id="excelFileInput" class="hidden-input" accept=".xlsx,.xls,.csv" onchange="handleExcelFile(event)" />
+    <input type="file" id="excelFileInput" class="hidden-input" accept=".xlsx,.xls,.csv,.txt" onchange="handleExcelFile(event)" />
     <input type="file" id="paperListInput" class="hidden-input" accept="image/*" capture="environment" onchange="handlePaperListPhoto(event)" />
 
-    <!-- Buscador Manual / Filtro instantáneo -->
     <div class="search-box">
       <input
         type="text"
@@ -620,7 +563,6 @@
       <button id="clearSearchBtn" class="clear-search" onclick="clearSearch()">✕</button>
     </div>
 
-    <!-- Tarjeta de Resultado de Búsqueda / Escaneo -->
     <div id="resultCard" class="result-card">
       <div class="result-header">
         <span id="resultStatus" class="result-status">✅ PIEZA ENCONTRADA EN LISTADO</span>
@@ -630,14 +572,12 @@
       <div id="resultDesc" class="result-desc">Mazo de cables puerta delantera izquierda</div>
       <div id="resultSubNote" style="font-size: 12px; color: #9ca3af; margin-top: 8px;"></div>
 
-      <!-- Visor con recuadro si el listado vino de una foto -->
       <div id="paperViewer" class="paper-viewer">
         <img id="paperImg" src="" alt="Listado fotografiado" />
         <div id="bboxHighlight" class="bbox-highlight"></div>
       </div>
     </div>
 
-    <!-- Tabla Completa del Listado Activo -->
     <div class="table-card">
       <div class="table-header-bar">
         <span>Listado de Piezas Cargado</span>
@@ -663,12 +603,12 @@
     </div>
   </div>
 
-  <!-- Modal Configuración API Key Gemini -->
+  <!-- Modal Configuración -->
   <div id="settingsModal" class="modal-backdrop">
     <div class="modal-sheet">
       <div class="modal-title">Configuración de Visión IA (Gemini)</div>
       <div class="modal-sub">
-        La carga de Excel (4.500+ filas) y la búsqueda manual funcionan 100% sin conexión. Para leer fotos de etiquetas y listados en papel con IA, pega tu clave gratuita de Google AI Studio.
+        La app abre al instante sin depender de servicios externos. Para leer fotos de etiquetas y listados en papel con IA, pega tu clave de Google AI Studio.
       </div>
       <div class="form-group">
         <label>Google Gemini API Key</label>
@@ -677,7 +617,7 @@
       <div class="form-group">
         <label>Modelo Gemini</label>
         <select id="modelSelect" class="form-control">
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Recomendado · Rápido)</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Recomendado)</option>
           <option value="gemini-2.0-flash">gemini-2.0-flash</option>
         </select>
       </div>
@@ -688,10 +628,10 @@
     </div>
   </div>
 
-  <!-- Modal Importación Excel (Selección de columnas y nombre) -->
+  <!-- Modal Importación Excel -->
   <div id="excelModal" class="modal-backdrop">
     <div class="modal-sheet">
-      <div class="modal-title">Configurar Listado Excel</div>
+      <div class="modal-title">Configurar Listado Importado</div>
       <div class="modal-sub" id="excelFileInfo">Archivo cargado correctamente.</div>
       <div class="form-group">
         <label>Nombre del Coche / Proyecto</label>
@@ -715,13 +655,13 @@
   <!-- Loader -->
   <div id="loaderOverlay" class="loader-overlay">
     <div class="spinner"></div>
-    <div id="loaderText" style="font-weight: 700; font-size: 16px;">Analizando imagen con IA...</div>
-    <div style="font-size: 13px; color: var(--text-muted);">Extrayendo referencia alfanumérica</div>
+    <div id="loaderText" style="font-weight: 700; font-size: 16px;">Procesando...</div>
+    <div id="loaderSubText" style="font-size: 13px; color: var(--text-muted);">Un momento</div>
   </div>
 
   <script>
     // ==========================================
-    // 1. DATOS DE EJEMPLO (15 PIEZAS AUTOMOCIÓN)
+    // 1. DATOS DE EJEMPLO (ARRANQUE INSTANTÁNEO)
     // ==========================================
     const DEMO_PROJECT = {
       id: "demo-prototipo-a",
@@ -747,78 +687,73 @@
       ]
     };
 
-    // ==========================================
-    // 2. INDEXEDDB PARA LISTADOS DE 4.500+ PIEZAS
-    // ==========================================
-    const DB_NAME = "PartFinderAIDB";
-    const DB_VERSION = 1;
-    const STORE_NAME = "projects";
-    let db = null;
+    const STORAGE_KEY_PROJECTS = "pf_projects_v2";
+    const STORAGE_KEY_ACTIVE = "pf_active_project_v2";
+
     let projects = [];
     let activeProject = null;
     let highlightedRowNum = null;
     let pendingExcelRows = [];
-
-    function initDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains(STORE_NAME)) {
-            database.createObjectStore(STORE_NAME, { keyPath: "id" });
-          }
-        };
-        req.onsuccess = (e) => {
-          db = e.target.result;
-          resolve(db);
-        };
-        req.onerror = (e) => reject(e.target.error);
-      });
-    }
-
-    function getAllProjectsDB() {
-      return new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, "readonly");
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.getAll();
-        req.onsuccess = () => resolve(req.result || []);
-      });
-    }
-
-    function saveProjectDB(project) {
-      return new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        const store = tx.objectStore(STORE_NAME);
-        store.put(project);
-        tx.oncomplete = () => resolve();
-      });
-    }
-
-    function deleteProjectDB(id) {
-      return new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, "readwrite");
-        const store = tx.objectStore(STORE_NAME);
-        store.delete(id);
-        tx.oncomplete = () => resolve();
-      });
-    }
+    let sheetJsPromise = null;
 
     // ==========================================
-    // 3. INICIALIZACIÓN Y GESTIÓN DE PROYECTOS
+    // 2. ALMACENAMIENTO SEGURO PARA iOS PWA (SIN INDEXEDDB)
     // ==========================================
-    window.addEventListener("DOMContentLoaded", async () => {
-      updateApiPill();
-      await initDB();
-      projects = await getAllProjectsDB();
-      if (projects.length === 0) {
-        await saveProjectDB(DEMO_PROJECT);
-        projects = [DEMO_PROJECT];
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return null;
       }
-      const lastId = localStorage.getItem("pf_active_project") || projects[0].id;
-      renderProjectSelector(lastId);
-      switchProject(lastId);
-    });
+    }
 
+    function safeSetStorage(key, val) {
+      try {
+        window.localStorage.setItem(key, val);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function loadProjectsFromStorage() {
+      try {
+        const raw = safeGetStorage(STORAGE_KEY_PROJECTS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [DEMO_PROJECT];
+    }
+
+    function persistProjects() {
+      // Guardar versión ligera (sin imágenes pesadas en base64 si excede cuota de 5MB en iOS)
+      const ok = safeSetStorage(STORAGE_KEY_PROJECTS, JSON.stringify(projects));
+      if (!ok) {
+        const lightProjects = projects.map((p) => ({ ...p, paperImage: null }));
+        safeSetStorage(STORAGE_KEY_PROJECTS, JSON.stringify(lightProjects));
+      }
+    }
+
+    // Arranque inmediato sin esperas asíncronas ni bloqueos
+    function bootApp() {
+      updateApiPill();
+      projects = loadProjectsFromStorage();
+      const savedActive = safeGetStorage(STORAGE_KEY_ACTIVE) || projects[0].id;
+      renderProjectSelector(savedActive);
+      switchProject(savedActive);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootApp);
+    } else {
+      bootApp();
+    }
+
+    // ==========================================
+    // 3. GESTIÓN DE PROYECTOS
+    // ==========================================
     function renderProjectSelector(selectedId) {
       const sel = document.getElementById("projectSelect");
       sel.innerHTML = "";
@@ -833,7 +768,7 @@
 
     function switchProject(id) {
       activeProject = projects.find((p) => p.id === id) || projects[0];
-      localStorage.setItem("pf_active_project", activeProject.id);
+      safeSetStorage(STORAGE_KEY_ACTIVE, activeProject.id);
       highlightedRowNum = null;
       document.getElementById("resultCard").style.display = "none";
       document.getElementById("searchInput").value = "";
@@ -841,7 +776,7 @@
 
       const sourceMap = {
         demo: "Origen: Listado de ejemplo",
-        excel: "Origen: Archivo Excel (.xlsx)",
+        excel: "Origen: Archivo Excel / CSV",
         paper: "Origen: Foto de listado en papel"
       };
       document.getElementById("projectSourceLabel").textContent =
@@ -852,20 +787,20 @@
       renderTable(activeProject.items);
     }
 
-    async function deleteCurrentProject() {
+    function deleteCurrentProject() {
       if (projects.length <= 1) {
-        alert("Debe haber al menos un listado cargado. Sube otro Excel antes de borrar este.");
+        alert("Debe haber al menos un listado cargado. Sube otro archivo antes de borrar este.");
         return;
       }
       if (!confirm(`¿Eliminar el listado "${activeProject.name}"?`)) return;
-      await deleteProjectDB(activeProject.id);
       projects = projects.filter((p) => p.id !== activeProject.id);
+      persistProjects();
       renderProjectSelector(projects[0].id);
       switchProject(projects[0].id);
     }
 
     // ==========================================
-    // 4. NORMALIZACIÓN Y BÚSQUEDA TOLERANTE OCR
+    // 4. BÚSQUEDA NORMALIZADA Y TOLERANTE OCR
     // ==========================================
     function normalizeRef(str) {
       return String(str || "")
@@ -873,7 +808,6 @@
         .replace(/[^A-Z0-9]/g, "");
     }
 
-    // Distancia de Levenshtein para tolerar errores típicos OCR (0/O, 8/B, 1/I)
     function levenshtein(a, b) {
       if (Math.abs(a.length - b.length) > 2) return 99;
       const matrix = Array.from({ length: a.length + 1 }, () => []);
@@ -896,11 +830,9 @@
       const target = normalizeRef(queryRef);
       if (!target) return null;
 
-      // 1. Coincidencia exacta normalizada
       let exact = activeProject.items.find((item) => normalizeRef(item.ref) === target);
       if (exact) return { item: exact, matchType: "exact" };
 
-      // 2. Coincidencia contenida (ej. etiqueta con prefijo/sufijo extra)
       if (target.length >= 8) {
         let partial = activeProject.items.find((item) => {
           const normItem = normalizeRef(item.ref);
@@ -909,7 +841,6 @@
         if (partial) return { item: partial, matchType: "partial" };
       }
 
-      // 3. Coincidencia difusa (1 carácter de diferencia OCR)
       if (target.length >= 8) {
         let bestFuzzy = null;
         let minDist = 2;
@@ -955,17 +886,14 @@
           ? `Lectura detectada: ${sourceNote}`
           : "Fila remarcada automáticamente en la tabla inferior.";
 
-        // Remarcar en la tabla y hacer scroll
         highlightedRowNum = item.row;
         renderTable(activeProject.items);
         scrollToHighlightedRow(item.row);
 
-        // Si el proyecto vino de una foto de listado y tiene coordenadas, dibujar recuadro
         if (activeProject.sourceType === "paper" && activeProject.paperImage && item.bbox) {
           const img = document.getElementById("paperImg");
           const box = document.getElementById("bboxHighlight");
           img.src = activeProject.paperImage;
-          // bbox = [ymin, xmin, ymax, xmax] en escala 0-1000
           const [ymin, xmin, ymax, xmax] = item.bbox;
           box.style.top = (ymin / 10) + "%";
           box.style.left = (xmin / 10) + "%";
@@ -986,14 +914,12 @@
     }
 
     // ==========================================
-    // 5. RENDERIZADO DE TABLA (OPTIMIZADO 4.500+ FILAS)
+    // 5. RENDERIZADO DE TABLA (4.500+ FILAS FLUIDO)
     // ==========================================
     function renderTable(items) {
       const tbody = document.getElementById("partsTableBody");
       const visibleLabel = document.getElementById("visibleRowsLabel");
 
-      // Para mantener fluidez extrema en iPhone con 4.500 filas, renderizamos hasta 500
-      // asegurando que la fila resaltada siempre esté incluida en el DOM.
       const MAX_DOM_ROWS = 500;
       let displayItems = items;
       let truncated = false;
@@ -1064,7 +990,6 @@
         return refMatch || descMatch;
       });
 
-      // Si hay coincidencia exacta con una referencia, mostrar tarjeta verde
       const exactMatch = activeProject.items.find((i) => normalizeRef(i.ref) === qNorm && qNorm.length >= 6);
       if (exactMatch) {
         highlightedRowNum = exactMatch.row;
@@ -1092,41 +1017,91 @@
     }
 
     // ==========================================
-    // 6. IMPORTACIÓN DE EXCEL LOCAL (SHEETJS)
+    // 6. LECTURA DE EXCEL / CSV (CARGA BAJO DEMANDA)
     // ==========================================
+    function loadSheetJSLibrary() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      if (sheetJsPromise) return sheetJsPromise;
+
+      sheetJsPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+        script.async = true;
+        const timer = setTimeout(() => {
+          sheetJsPromise = null;
+          reject(new Error("Tiempo de espera agotado al descargar el lector Excel. Prueba guardar el Excel como CSV."));
+        }, 12000);
+
+        script.onload = () => {
+          clearTimeout(timer);
+          resolve(window.XLSX);
+        };
+        script.onerror = () => {
+          clearTimeout(timer);
+          sheetJsPromise = null;
+          reject(new Error("No se pudo cargar el módulo Excel sin conexión. Puedes subir el archivo en formato .CSV."));
+        };
+        document.head.appendChild(script);
+      });
+
+      return sheetJsPromise;
+    }
+
+    function parseCSVText(text) {
+      const lines = text.split(/?
+/).filter((l) => l.trim() !== "");
+      if (lines.length === 0) return [];
+      const sep = (lines[0].match(/;/g) || []).length >= (lines[0].match(/,/g) || []).length ? ";" : ",";
+      return lines.map((line) => line.split(sep).map((cell) => cell.replace(/^"|"$/g, "").trim()));
+    }
+
+    function encodeColLetter(idx) {
+      let s = "";
+      let n = idx;
+      while (n >= 0) {
+        s = String.fromCharCode((n % 26) + 65) + s;
+        n = Math.floor(n / 26) - 1;
+      }
+      return s;
+    }
+
     function triggerExcelUpload() {
       document.getElementById("excelFileInput").value = "";
       document.getElementById("excelFileInput").click();
     }
 
-    function handleExcelFile(event) {
+    async function handleExcelFile(event) {
       const file = event.target.files[0];
       if (!file) return;
 
-      showLoader("Leyendo archivo Excel...");
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: "array" });
-          const firstSheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[firstSheetName];
-          const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+      const isCSV = /\.(csv|txt)$/i.test(file.name);
+      showLoader("Leyendo listado...", file.name);
 
-          hideLoader();
-          if (!rows || rows.length === 0) {
-            alert("El archivo Excel está vacío.");
-            return;
-          }
-
-          pendingExcelRows = rows;
-          setupExcelColumnModal(file.name, rows);
-        } catch (err) {
-          hideLoader();
-          alert("Error al leer el archivo Excel: " + err.message);
+      try {
+        let rows = [];
+        if (isCSV) {
+          const text = await file.text();
+          rows = parseCSVText(text);
+        } else {
+          const XLSXLib = await loadSheetJSLibrary();
+          const buffer = await file.arrayBuffer();
+          const workbook = XLSXLib.read(new Uint8Array(buffer), { type: "array" });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          rows = XLSXLib.utils.sheet_to_json(sheet, { header: 1, defval: "" });
         }
-      };
-      reader.readAsArrayBuffer(file);
+
+        hideLoader();
+        if (!rows || rows.length === 0) {
+          alert("El archivo está vacío.");
+          return;
+        }
+
+        pendingExcelRows = rows;
+        setupExcelColumnModal(file.name, rows);
+      } catch (err) {
+        hideLoader();
+        alert(err.message);
+      }
     }
 
     function setupExcelColumnModal(fileName, rows) {
@@ -1135,7 +1110,6 @@
       document.getElementById("excelFileInfo").textContent =
         `Archivo: ${fileName} (${rows.length} filas detectadas)`;
 
-      // Detectar cabeceras o primera fila con datos
       const sampleRow = rows.find((r) => r.some((cell) => String(cell).trim() !== "")) || rows[0];
       const numCols = Math.max(...rows.slice(0, 20).map((r) => r.length));
 
@@ -1144,7 +1118,6 @@
       refSelect.innerHTML = "";
       descSelect.innerHTML = "";
 
-      // Autodetectar qué columna contiene referencias tipo VAG (9-11 alfanuméricos)
       let guessedRefCol = 0;
       const vagRegex = /^[A-Z0-9]{3}[\s\-]?[0-9]{3}[\s\-]?[0-9]{3}([A-Z0-9]{1,3})?$/i;
       for (let c = 0; c < numCols; c++) {
@@ -1161,7 +1134,7 @@
       const guessedDescCol = Math.min(guessedRefCol + 1, numCols - 1);
 
       for (let c = 0; c < numCols; c++) {
-        const colLetter = XLSX.utils.encode_col(c);
+        const colLetter = encodeColLetter(c);
         const previewText = String(sampleRow[c] || "").substring(0, 28);
         const label = `Columna ${colLetter} (${previewText || "vacía"})`;
 
@@ -1177,7 +1150,7 @@
       document.getElementById("excelModal").classList.add("open");
     }
 
-    async function confirmExcelImport() {
+    function confirmExcelImport() {
       const name = document.getElementById("excelProjectName").value.trim() || "Listado Excel";
       const refCol = parseInt(document.getElementById("refColSelect").value, 10);
       const descCol = parseInt(document.getElementById("descColSelect").value, 10);
@@ -1188,7 +1161,6 @@
         const rawRef = String(row[refCol] || "").trim();
         const rawDesc = String(row[descCol] || "").trim();
 
-        // Ignorar filas vacías o cabeceras típicas
         if (!rawRef) continue;
         if (i === 0 && /^(ref|referencia|part|número|codigo)/i.test(rawRef)) continue;
 
@@ -1212,20 +1184,20 @@
         items
       };
 
-      await saveProjectDB(newProject);
       projects.unshift(newProject);
+      persistProjects();
       closeModal("excelModal");
       renderProjectSelector(newProject.id);
       switchProject(newProject.id);
     }
 
     // ==========================================
-    // 7. VISIÓN IA GEMINI (ETIQUETAS Y LISTADOS EN PAPEL)
+    // 7. VISIÓN IA GEMINI (ETIQUETAS Y LISTADOS)
     // ==========================================
     function getGeminiConfig() {
       return {
-        apiKey: localStorage.getItem("pf_gemini_key") || "",
-        model: localStorage.getItem("pf_gemini_model") || "gemini-2.5-flash"
+        apiKey: safeGetStorage("pf_gemini_key") || "",
+        model: safeGetStorage("pf_gemini_model") || "gemini-2.5-flash"
       };
     }
 
@@ -1251,7 +1223,6 @@
       document.getElementById("paperListInput").click();
     }
 
-    // Redimensiona imagen antes de enviar para que en 4G/5G suba en <1 segundo
     function compressImageToBase64(file, maxWidth = 1400) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1319,12 +1290,11 @@
       return JSON.parse(rawText);
     }
 
-    // Escanear etiqueta o serigrafía de pieza
     async function handlePartPhoto(event) {
       const file = event.target.files[0];
       if (!file) return;
 
-      showLoader("Leyendo referencia de la pieza...");
+      showLoader("Leyendo referencia de la pieza...", "Analizando etiqueta o serigrafía");
       try {
         const { base64, mimeType } = await compressImageToBase64(file, 1280);
         const prompt = `Analiza esta foto de una pieza de automoción (etiqueta adhesiva o serigrafía grabada).
@@ -1348,7 +1318,6 @@ Responde ÚNICAMENTE con este JSON:
           return;
         }
 
-        // Probar cada candidato contra el listado hasta encontrar coincidencia
         let matchedCandidate = null;
         for (const cand of candidates) {
           if (findPartInActiveProject(cand)) {
@@ -1367,12 +1336,11 @@ Responde ÚNICAMENTE con este JSON:
       }
     }
 
-    // Digitalizar foto de listado en papel con coordenadas espaciales
     async function handlePaperListPhoto(event) {
       const file = event.target.files[0];
       if (!file) return;
 
-      showLoader("Digitalizando listado desde la foto...");
+      showLoader("Digitalizando listado desde la foto...", "Extrayendo referencias y posiciones");
       try {
         const { dataUrl, base64, mimeType } = await compressImageToBase64(file, 1600);
         const prompt = `Extrae todas las filas de piezas de este listado fotografiado.
@@ -1413,8 +1381,8 @@ Responde ÚNICAMENTE con este JSON:
           items
         };
 
-        await saveProjectDB(newProject);
         projects.unshift(newProject);
+        persistProjects();
         renderProjectSelector(newProject.id);
         switchProject(newProject.id);
         alert(`✅ Listado digitalizado con ${items.length} piezas.`);
@@ -1425,7 +1393,7 @@ Responde ÚNICAMENTE con este JSON:
     }
 
     // ==========================================
-    // 8. UTILIDADES UI Y AJUSTES
+    // 8. UTILIDADES UI
     // ==========================================
     function openSettingsModal() {
       const { apiKey, model } = getGeminiConfig();
@@ -1437,8 +1405,8 @@ Responde ÚNICAMENTE con este JSON:
     function saveSettings() {
       const key = document.getElementById("apiKeyInput").value.trim();
       const model = document.getElementById("modelSelect").value;
-      localStorage.setItem("pf_gemini_key", key);
-      localStorage.setItem("pf_gemini_model", model);
+      safeSetStorage("pf_gemini_key", key);
+      safeSetStorage("pf_gemini_model", model);
       updateApiPill();
       closeModal("settingsModal");
     }
@@ -1459,8 +1427,9 @@ Responde ÚNICAMENTE con este JSON:
       document.getElementById(id).classList.remove("open");
     }
 
-    function showLoader(msg) {
+    function showLoader(msg, sub = "Un momento") {
       document.getElementById("loaderText").textContent = msg;
+      document.getElementById("loaderSubText").textContent = sub;
       document.getElementById("loaderOverlay").style.display = "flex";
     }
 
