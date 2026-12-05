@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#090d16">
+    <title>PartFinder AI - Automoción</title>
+
+    <!-- Tailwind CSS -->
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=A_xaUyhM_0qyaf9D_ZhtEXJi0usipPfOJjsQfuR8Ys52cVgf_Eq537NJnrWpgSwenwf_An7D_23RcIs-tUgVCA_n1pMEHOt092kSBBXyhLypimKezKpswrOaXjjPBGayHkNbYzskIKtYUA7yAWG7K6wEOOzTQmDAWXVvZxyKIUPstNLlbVwNdkqB6ROLHDQV1XxOL7lfssPf7aU4YINDe01nSfKCAhaezDNDwt0BuRjF6StmvcthSycE4I6pgshy06nKzwFWqYIrzPNx_5MefHrhsDrTWH1UkghGA5mHe0T325gauLWylicLSpka-gEC" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBMk5qRXlaVEprTVdabE5UVTNZV0l3TURBd05qWXhaVGczTVRjM09EVTFaREEwWVRRMU5ESTRZVE13TnpBek1qWVNDeElIRU9maDN0aXJDQmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- SheetJS (XLSX) para procesar archivos Excel/CSV localmente -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts: Inter y JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            950: '#070a11',
+                            900: '#0f1623',
+                            850: '#151e30',
+                            800: '#1e293b',
+                        },
+                        neon: {
+                            lime: '#ccff00',
+                            green: '#10b981',
+                            amber: '#f59e0b',
+                            red: '#ef4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Ajustes táctiles y visuales estilo iOS de alto contraste */
+        body {
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+            background-color: #070a11;
+            color: #f8fafc;
+        }
+
+        /* Scrollbar discreto */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f1623;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+
+        /* Remarcado fluorescente de fila encontrada */
+        @keyframes highlightPulse {
+            0%, 100% { background-color: rgba(204, 255, 0, 0.22); }
+            50% { background-color: rgba(204, 255, 0, 0.40); }
+        }
+        .row-highlighted {
+            animation: highlightPulse 2s infinite ease-in-out;
+            border-left: 4px solid #ccff00 !important;
+        }
+
+        /* Línea de escaneo láser */
+        @keyframes scanline {
+            0% { top: 0%; opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .scan-bar {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #38bdf8, #ccff00, #38bdf8, transparent);
+            box-shadow: 0 0 12px #38bdf8;
+            animation: scanline 1.8s infinite linear;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col max-w-lg mx-auto bg-slate-950 border-x border-slate-800/60 shadow-2xl relative">
+
+    <!-- ==================== HEADER FIJO ==================== -->
+    <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-4 pt-3 pb-3">
+        <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base tracking-tight text-white leading-none">PartFinder <span class="text-sky-400">AI</span></h1>
+                    <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase mt-0.5">VAG Ref Inspector</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openApiModal()" title="Configurar Gemini API Key" class="p-2 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 rounded-xl transition-colors">
+                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="openUploadModal()" class="flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 text-sky-400 border border-sky-500/30 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Nuevo Listado</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Selector de Proyecto / Vehículo Activo -->
+        <div class="flex items-center gap-2">
+            <div class="relative flex-1">
+                <select id="projectSelector" onchange="switchProject(this.value)" class="w-full appearance-none bg-slate-900 border border-slate-700/80 text-white text-sm font-semibold rounded-xl pl-3 pr-9 py-2.5 focus:outline-none focus:border-sky-500 transition-colors truncate">
+                    <!-- Opciones inyectadas por JS -->
+                </select>
+                <i data-lucide="chevrons-up-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
+            <button type="button" onclick="deleteCurrentProject()" title="Eliminar listado actual" class="p-2.5 bg-slate-900 hover:bg-red-950/50 text-slate-400 hover:text-red-400 border border-slate-700/80 rounded-xl transition-colors">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Barra de estado del listado cargado -->
+        <div class="flex items-center justify-between mt-2 px-1 text-[11px] text-slate-400">
+            <span id="projectStats" class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span>Cargando...</span>
+            </span>
+            <span id="projectTypeBadge" class="uppercase font-mono text-[10px] bg-slate-800 px-2 py-0.5 rounded text-slate-300">EXCEL</span>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+    <main class="flex-1 p-4 pb-24 space-y-5 overflow-y-auto">
+
+        <!-- ZONA DE ESCANEO Y BÚSQUEDA -->
+        <section class="space-y-3">
+            <!-- Botón principal de cámara trasera -->
+            <label for="partCameraInput" class="block cursor-pointer group">
+                <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-600 via-blue-700 to-indigo-800 p-5 shadow-xl shadow-blue-900/30 border border-sky-400/30 active:scale-[0.98] transition-all">
+                    <div class="flex items-center justify-between">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/15 text-white text-[10px] font-bold uppercase tracking-wider">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i> Visión OCR Automoción
+                            </span>
+                            <h2 class="text-xl font-extrabold text-white tracking-tight">Escanear Pieza</h2>
+                            <p class="text-xs text-sky-100/85">Fotografía etiqueta o serigrafía VAG</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/25 group-hover:scale-105 transition-transform">
+                            <i data-lucide="camera" class="w-8 h-8 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </label>
+            <input type="file" id="partCameraInput" accept="image/*" capture="environment" class="hidden" onchange="handlePartPhotoUpload(event)">
+
+            <!-- Buscador Manual Rápido -->
+            <div class="relative flex items-center gap-2">
+                <div class="relative flex-1">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="manualSearchInput" placeholder="Buscar ref. manual (ej. 5Q0 971 120 AB)..."
+                           oninput="handleManualSearchInput(this.value)"
+                           onkeydown="if(event.key==='Enter') executeSearch(this.value)"
+                           class="w-full bg-slate-900 border border-slate-700/80 text-white font-mono text-sm rounded-xl pl-10 pr-9 py-3 placeholder:font-sans placeholder:text-slate-500 focus:outline-none focus:border-sky-500 uppercase">
+                    <button type="button" id="clearSearchBtn" onclick="clearManualSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <button type="button" onclick="executeSearch(document.getElementById('manualSearchInput').value)" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold px-4 py-3 rounded-xl border border-slate-700 text-sm transition-all">
+                    Buscar
+                </button>
+            </div>
+        </section>
+
+        <!-- ESTADO DE PROCESAMIENTO IA -->
+        <div id="aiScanningLoader" class="hidden rounded-2xl bg-slate-900 border border-sky-500/40 p-5 text-center space-y-3 relative overflow-hidden">
+            <div class="scan-bar"></div>
+            <div class="w-12 h-12 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center mx-auto animate-pulse">
+                <i data-lucide="scan-line" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-white text-sm">Analizando etiqueta con Gemini AI...</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Extrayendo referencia VAG (9-11 caracteres)</p>
+            </div>
+        </div>
+
+        <!-- ==================== TARJETA DE RESULTADO Y REMARCADO ==================== -->
+        <section id="resultSection" class="hidden space-y-4">
+            <div id="resultCardContainer"></div>
+
+            <!-- Visor de Foto de Listado con Recuadro Espacial -->
+            <div id="photoHighlightContainer" class="hidden rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-lg">
+                <div class="bg-slate-850 px-3.5 py-2.5 border-b border-slate-800 flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                        <i data-lucide="scan" class="w-3.5 h-3.5 text-[#ccff00]"></i> Remarcado en Foto Original
+                    </span>
+                    <span class="text-[11px] font-mono text-slate-400" id="photoViewerSubtitle"></span>
+                </div>
+                <div id="photoListWrapper" class="relative bg-black flex justify-center items-center overflow-hidden">
+                    <div class="relative inline-block w-full" id="photoCanvasContainer">
+                        <img id="listSourceImage" src="" alt="Listado en papel" class="w-full h-auto block">
+                        <div id="boundingBoxHighlight" class="hidden absolute border-2 border-[#ccff00] bg-[#ccff00]/30 shadow-[0_0_15px_rgba(204,255,0,0.8)] rounded transition-all duration-300 pointer-events-none">
+                            <span class="absolute -top-5 left-0 bg-[#ccff00] text-slate-950 font-mono font-extrabold text-[9px] px-1.5 py-0.5 rounded shadow">ENCONTRADA</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== LISTADO COMPLETO INTERACTIVO ==================== -->
+        <section id="catalogSection" class="space-y-2.5 pt-1">
+            <div class="flex items-center justify-between px-1">
+                <div>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                        <i data-lucide="list-checks" class="w-3.5 h-3.5 text-[#ccff00]"></i> Listado Cargado
+                    </h3>
+                    <p class="text-[11px] text-slate-400">Toca cualquier fila o botón <span class="font-mono text-[#ccff00]">Probar</span> para remarcarla</p>
+                </div>
+                <span id="catalogCounterBadge" class="text-[11px] font-mono bg-slate-900 border border-slate-800 text-sky-400 px-2.5 py-1 rounded-lg">
+                    0 piezas
+                </span>
+            </div>
+
+            <!-- Filtro en tiempo real -->
+            <div class="relative">
+                <i data-lucide="filter" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="catalogFilterInput" placeholder="Filtrar listado por referencia o descripción..."
+                       oninput="handleCatalogFilterInput(this.value)"
+                       class="w-full bg-slate-900/90 border border-slate-800 text-white text-xs rounded-xl pl-9 pr-8 py-2.5 placeholder:text-slate-500 focus:outline-none focus:border-[#ccff00]/70 transition-colors">
+                <button type="button" id="clearCatalogFilterBtn" onclick="clearCatalogFilter()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+
+            <!-- Tabla del listado activo -->
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden shadow-lg">
+                <div id="fullCatalogTableWrapper" class="max-h-96 overflow-y-auto relative">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-950/95 sticky top-0 z-10 text-[10px] uppercase text-slate-400 border-b border-slate-800">
+                            <tr>
+                                <th class="py-2.5 px-2.5 w-12">Fila</th>
+                                <th class="py-2.5 px-2.5">Referencia</th>
+                                <th class="py-2.5 px-2.5">Descripción</th>
+                                <th class="py-2.5 px-2 text-right w-16">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fullCatalogTableBody" class="divide-y divide-slate-800/70 text-xs">
+                            <!-- Filas renderizadas por JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== HISTORIAL DE SESIÓN ==================== -->
+        <section class="space-y-2.5 pt-2">
+            <div class="flex items-center justify-between px-1">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                    <i data-lucide="history" class="w-3.5 h-3.5"></i> Últimos Escaneos
+                </h3>
+                <button type="button" onclick="clearHistory()" class="text-[11px] text-slate-500 hover:text-slate-300">Limpiar</button>
+            </div>
+
+            <div id="scanHistoryList" class="space-y-2">
+                <div class="text-center py-6 rounded-2xl bg-slate-900/50 border border-slate-800/60 text-xs text-slate-500">
+                    Aún no has escaneado ninguna pieza en esta sesión.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MODAL: CARGAR NUEVO LISTADO ==================== -->
+    <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-slate-900 border-t sm:border border-slate-700 w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl">
+
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <h2 class="text-lg font-extrabold text-white">Cargar Nuevo Listado</h2>
+                    <p class="text-xs text-slate-400">Importa hasta 4.500+ piezas por vehículo</p>
+                </div>
+                <button type="button" onclick="closeUploadModal()" class="p-2 bg-slate-800 hover:bg-slate-700 rounded-full text-slate-300">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Nombre del Proyecto / Vehículo</label>
+                <input type="text" id="newProjectName" placeholder="Ej: Vehículo Completo - 4500 pzs" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500">
+            </div>
+
+            <!-- Pestañas Excel vs Foto Papel -->
+            <div class="grid grid-cols-2 gap-2 p-1 bg-slate-950 rounded-xl border border-slate-800">
+                <button type="button" id="tabExcelBtn" onclick="switchUploadTab('excel')" class="py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-sky-600 text-white shadow">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Archivo Excel/CSV
+                </button>
+                <button type="button" id="tabPhotoBtn" onclick="switchUploadTab('photo')" class="py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+                    <i data-lucide="image" class="w-4 h-4"></i> Foto de Papel
+                </button>
+            </div>
+
+            <!-- OPCIÓN A: EXCEL / CSV -->
+            <div id="excelUploadPanel" class="space-y-4">
+                <label for="excelFileInput" class="block cursor-pointer border-2 border-dashed border-slate-700 hover:border-sky-500 rounded-2xl p-6 text-center bg-slate-950/50 transition-colors">
+                    <i data-lucide="upload-cloud" class="w-8 h-8 text-sky-400 mx-auto mb-2"></i>
+                    <p class="text-sm font-bold text-white" id="excelFileNameLabel">Seleccionar archivo .XLSX, .XLS o .CSV</p>
+                    <p class="text-xs text-slate-400 mt-1">Procesamiento instantáneo local en tu iPhone</p>
+                </label>
+                <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFileSelect(event)">
+
+                <div id="excelColumnMapper" class="hidden space-y-3 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-400 flex items-center gap-1">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i> Archivo leído
+                        </span>
+                        <span id="excelRowCountPreview" class="text-xs font-mono text-slate-400">0 filas</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Columna Referencia</label>
+                            <select id="refColSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Columna Descripción</label>
+                            <select id="descColSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white"></select>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="saveExcelProject()" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold py-3 rounded-xl text-sm shadow-lg shadow-emerald-900/30 transition-all">
+                        Guardar Listado en iPhone
+                    </button>
+                </div>
+            </div>
+
+            <!-- OPCIÓN B: FOTO DE LISTADO EN PAPEL -->
+            <div id="photoUploadPanel" class="hidden space-y-4">
+                <label for="listPhotoInput" class="block cursor-pointer border-2 border-dashed border-slate-700 hover:border-sky-500 rounded-2xl p-6 text-center bg-slate-950/50 transition-colors">
+                    <i data-lucide="camera" class="w-8 h-8 text-sky-400 mx-auto mb-2"></i>
+                    <p class="text-sm font-bold text-white">Hacer foto o subir imagen del listado</p>
+                    <p class="text-xs text-slate-400 mt-1">Extrae referencias, descripciones y coordenadas espaciales</p>
+                </label>
+                <input type="file" id="listPhotoInput" accept="image/*" class="hidden" onchange="handleListPhotoSelect(event)">
+
+                <div id="photoListProcessing" class="hidden text-center py-4 space-y-2 bg-slate-950 rounded-2xl border border-sky-500/30 p-4">
+                    <i data-lucide="loader-2" class="w-6 h-6 text-sky-400 animate-spin mx-auto"></i>
+                    <p class="text-xs font-bold text-white">Digitalizando tabla con Gemini Vision...</p>
+                    <p class="text-[11px] text-slate-400">Detectando referencias, descripciones y posiciones (Bounding Boxes)</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: GEMINI API KEY ==================== -->
+    <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-slate-900 border-t sm:border border-slate-700 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-white">Clave de Gemini API</h2>
+                    <p class="text-xs text-slate-400">Necesaria para escanear etiquetas y fotos de listados</p>
+                </div>
+                <button type="button" onclick="closeApiModal()" class="p-2 bg-slate-800 hover:bg-slate-700 rounded-full text-slate-300">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-300 mb-1.5">Google AI Studio API Key</label>
+                <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-sky-500">
+            </div>
+            <button type="button" onclick="saveGeminiApiKey()" class="w-full bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-sm transition-colors">
+                Guardar API Key
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST FLOTANTE ==================== -->
+    <div id="toastNotification" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-800 border border-slate-600 text-white px-4 py-2.5 rounded-full shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all">
+        <i data-lucide="info" class="w-4 h-4 text-sky-400"></i>
+        <span id="toastMessage">Mensaje</span>
+    </div>
+
+    <script>
+        // --- CONFIGURACIÓN Y ESTADO GLOBAL ---
+        const DEFAULT_API_KEY = "";
+        const MODEL_NAME = "gemini-2.5-flash";
+
+        function getApiKey() {
+            return localStorage.getItem("partfinder_gemini_api_key") || DEFAULT_API_KEY;
+        }
+
+        function openApiModal() {
+            document.getElementById("geminiApiKeyInput").value = getApiKey();
+            document.getElementById("apiModal").classList.remove("hidden");
+        }
+
+        function closeApiModal() {
+            document.getElementById("apiModal").classList.add("hidden");
+        }
+
+        function saveGeminiApiKey() {
+            const val = document.getElementById("geminiApiKeyInput").value.trim();
+            if (val) {
+                localStorage.setItem("partfinder_gemini_api_key", val);
+            } else {
+                localStorage.removeItem("partfinder_gemini_api_key");
+            }
+            closeApiModal();
+            showToast(val ? "API Key guardada en el dispositivo" : "API Key eliminada");
+        }
+
+        // Proyecto por defecto con 15 referencias VAG de 9 a 11 caracteres alfanuméricos
+        const DEMO_PROJECT = {
+            id: "demo-vag-electric-01",
+            name: "Prototipo A - Eléctrico",
+            type: "excel",
+            createdAt: Date.now(),
+            items: [
+                { row: 2, ref: "5Q0 971 120 AB", normRef: "5Q0971120AB", desc: "Mazo de cables puerta delantera izquierda" },
+                { row: 3, ref: "1K0 973 704", normRef: "1K0973704", desc: "Carcasa conector plano 4 polos negro" },
+                { row: 4, ref: "5Q0 907 530 AM", normRef: "5Q0907530AM", desc: "Interfaz de diagnosis para bus de datos (Gateway)" },
+                { row: 5, ref: "8K0 973 702", normRef: "8K0973702", desc: "Conector hembra sensor temperatura exterior 2 pines" },
+                { row: 6, ref: "5Q0 959 455 BH", normRef: "5Q0959455BH", desc: "Electroventilador radiador 400W con unidad control" },
+                { row: 7, ref: "3Q0 907 566 D", normRef: "3Q0907566D", desc: "Sensor de radar asistente cambio de carril (Side Assist)" },
+                { row: 8, ref: "5Q0 919 275 B", normRef: "5Q0919275B", desc: "Sensor ultrasonidos ayuda aparcamiento PDC" },
+                { row: 9, ref: "4H0 973 713", normRef: "4H0973713", desc: "Carcasa enchufe 6 polos estanco compartimento motor" },
+                { row: 10, ref: "5Q0 937 084 CQ", normRef: "5Q0937084CQ", desc: "Unidad de control red de a bordo (BCM High)" },
+                { row: 11, ref: "1J0 973 722 A", normRef: "1J0973722A", desc: "Conector 2 polos sensor ABS / rueda" },
+                { row: 12, ref: "5Q0 907 379 R", normRef: "5Q0907379R", desc: "Unidad hidráulica y control ABS/ESC" },
+                { row: 13, ref: "8W0 971 671", normRef: "8W0971671", desc: "Cableado módulo antena techo GPS/LTE" },
+                { row: 14, ref: "5G0 959 857 D", normRef: "5G0959857D", desc: "Conmutador múltiple elevalunas puerta conductor" },
+                { row: 15, ref: "04E 906 023 F", normRef: "04E906023F", desc: "Unidad de control del motor (ECU Bosch MED17)" },
+                { row: 16, ref: "5Q0 953 507 GH", normRef: "5Q0953507GH", desc: "Conmutador combinado columna dirección con anillo airbag" }
+            ]
+        };
+
+        let projects = [];
+        let activeProjectId = null;
+        let scanHistory = [];
+        let tempExcelWorkbook = null;
+        let tempExcelRows = [];
+        let highlightedItemIndex = null;
+        let catalogFilterText = "";
+
+        // --- INICIALIZACIÓN ---
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof lucide !== "undefined" && lucide.createIcons) {
+                lucide.createIcons();
+            }
+            loadProjectsFromStorage();
+        });
+
+        // --- ALMACENAMIENTO LOCAL EN INDEXEDDB ---
+        const DB_NAME = "PartFinderAIDB";
+        const STORE_NAME = "projects";
+
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error("IndexedDB no disponible"));
+                    return;
+                }
+                const request = indexedDB.open(DB_NAME, 1);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME, { keyPath: "id" });
+                    }
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        async function saveProjectToDB(project) {
+            try {
+                const db = await openDB();
+                const tx = db.transaction(STORE_NAME, "readwrite");
+                tx.objectStore(STORE_NAME).put(project);
+                return new Promise((resolve) => { tx.oncomplete = resolve; });
+            } catch (err) {
+                console.error("Error guardando en IndexedDB:", err);
+                showToast("Error al guardar en memoria local");
+            }
+        }
+
+        async function deleteProjectFromDB(id) {
+            try {
+                const db = await openDB();
+                const tx = db.transaction(STORE_NAME, "readwrite");
+                tx.objectStore(STORE_NAME).delete(id);
+                return new Promise((resolve) => { tx.oncomplete = resolve; });
+            } catch (err) {
+                console.error("Error borrando de IndexedDB:", err);
+            }
+        }
+
+        async function loadProjectsFromStorage() {
+            try {
+                const db = await openDB();
+                const tx = db.transaction(STORE_NAME, "readonly");
+                const store = tx.objectStore(STORE_NAME);
+                const req = store.getAll();
+                req.onsuccess = async () => {
+                    projects = req.result || [];
+                    if (projects.length === 0) {
+                        projects = [DEMO_PROJECT];
+                        await saveProjectToDB(DEMO_PROJECT);
+                    }
+                    const savedActiveId = localStorage.getItem("partfinder_active_id");
+                    activeProjectId = projects.some(p => p.id === savedActiveId) ? savedActiveId : projects[0].id;
+                    renderProjectSelector();
+                    switchProject(activeProjectId);
+                };
+                req.onerror = () => {
+                    projects = [DEMO_PROJECT];
+                    activeProjectId = DEMO_PROJECT.id;
+                    renderProjectSelector();
+                    switchProject(activeProjectId);
+                };
+            } catch (e) {
+                projects = [DEMO_PROJECT];
+                activeProjectId = DEMO_PROJECT.id;
+                renderProjectSelector();
+                switchProject(activeProjectId);
+            }
+        }
+
+        // --- NORMALIZACIÓN Y BÚSQUEDA TOLERANTE A ERRORES OCR ---
+        function normalizeRef(str) {
+            if (!str) return "";
+            return String(str).toUpperCase().replace(/[^A-Z0-9]/g, "");
+        }
+
+        function canonicalizeOcrSwaps(str) {
+            return normalizeRef(str)
+                .replace(/O/g, "0")
+                .replace(/B/g, "8");
+        }
+
+        function levenshteinDistance(a, b) {
+            if (a.length === 0) return b.length;
+            if (b.length === 0) return a.length;
+            const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    const cost = b.charAt(i - 1) === a.charAt(j - 1) ? 0 : 1;
+                    matrix[i][j] = Math.min(
+                        matrix[i - 1][j] + 1,
+                        matrix[i][j - 1] + 1,
+                        matrix[i - 1][j - 1] + cost
+                    );
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+
+        function findPartInActiveProject(queryRef) {
+            const project = projects.find(p => p.id === activeProjectId);
+            if (!project || !project.items) return null;
+
+            const normQuery = normalizeRef(queryRef);
+            if (normQuery.length < 4) return null;
+
+            const exactIndex = project.items.findIndex(item => item.normRef === normQuery);
+            if (exactIndex !== -1) {
+                return {
+                    status: "exact",
+                    item: project.items[exactIndex],
+                    index: exactIndex,
+                    searchedRef: queryRef
+                };
+            }
+
+            const canonQuery = canonicalizeOcrSwaps(normQuery);
+            const swapExactIndex = project.items.findIndex(item => canonicalizeOcrSwaps(item.normRef) === canonQuery);
+            if (swapExactIndex !== -1) {
+                return {
+                    status: "fuzzy",
+                    item: project.items[swapExactIndex],
+                    index: swapExactIndex,
+                    searchedRef: queryRef
+                };
+            }
+
+            const partialIndex = project.items.findIndex(item => item.normRef.includes(normQuery));
+            if (partialIndex !== -1 && normQuery.length >= 6) {
+                return {
+                    status: "exact",
+                    item: project.items[partialIndex],
+                    index: partialIndex,
+                    searchedRef: queryRef
+                };
+            }
+
+            let bestMatch = null;
+            let minDistance = 3;
+
+            for (let i = 0; i < project.items.length; i++) {
+                const candidateCanon = canonicalizeOcrSwaps(project.items[i].normRef);
+                if (Math.abs(candidateCanon.length - canonQuery.length) <= 2) {
+                    const dist = levenshteinDistance(canonQuery, candidateCanon);
+                    if (dist < minDistance) {
+                        minDistance = dist;
+                        bestMatch = { item: project.items[i], index: i, distance: dist };
+                    }
+                }
+            }
+
+            if (bestMatch) {
+                return {
+                    status: "fuzzy",
+                    item: bestMatch.item,
+                    index: bestMatch.index,
+                    searchedRef: queryRef
+                };
+            }
+
+            return {
+                status: "not_found",
+                searchedRef: queryRef
+            };
+        }
+
+        // --- GESTIÓN DE PROYECTOS ---
+        function renderProjectSelector() {
+            const select = document.getElementById("projectSelector");
+            select.innerHTML = "";
+            projects.forEach(p => {
+                const opt = document.createElement("option");
+                opt.value = p.id;
+                opt.textContent = `${p.name} (${p.items.length.toLocaleString()} pzs)`;
+                if (p.id === activeProjectId) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function switchProject(id) {
+            activeProjectId = id;
+            localStorage.setItem("partfinder_active_id", id);
+            highlightedItemIndex = null;
+            catalogFilterText = "";
+
+            const filterInput = document.getElementById("catalogFilterInput");
+            if (filterInput) filterInput.value = "";
+            const clearFilterBtn = document.getElementById("clearCatalogFilterBtn");
+            if (clearFilterBtn) clearFilterBtn.classList.add("hidden");
+
+            const project = projects.find(p => p.id === id);
+            if (!project) return;
+
+            document.getElementById("projectStats").innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span><strong>${project.items.length.toLocaleString()}</strong> piezas cargadas</span>
+            `;
+            document.getElementById("projectTypeBadge").textContent = project.type === "photo" ? "FOTO PAPEL" : "EXCEL";
+
+            document.getElementById("resultSection").classList.add("hidden");
+            document.getElementById("photoHighlightContainer").classList.add("hidden");
+            renderFullCatalogTable(false);
+        }
+
+        async function deleteCurrentProject() {
+            if (projects.length <= 1) {
+                showToast("Debes mantener al menos un listado activo.");
+                return;
+            }
+            const idToDelete = activeProjectId;
+            projects = projects.filter(p => p.id !== idToDelete);
+            await deleteProjectFromDB(idToDelete);
+            activeProjectId = projects[0].id;
+            renderProjectSelector();
+            switchProject(activeProjectId);
+            showToast("Listado eliminado");
+        }
+
+        // --- ESCANEO DE PIEZA CON CÁMARA Y GEMINI API ---
+        async function handlePartPhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            event.target.value = "";
+
+            if (!getApiKey()) {
+                openApiModal();
+                showToast("Configura primero tu API Key de Gemini");
+                return;
+            }
+
+            const loader = document.getElementById("aiScanningLoader");
+            const resultSection = document.getElementById("resultSection");
+            loader.classList.remove("hidden");
+            resultSection.classList.add("hidden");
+
+            try {
+                const base64Image = await compressImageToBase64(file, 1024);
+                const detectedRef = await extractPartRefWithGemini(base64Image);
+
+                loader.classList.add("hidden");
+
+                if (detectedRef && detectedRef !== "NONE") {
+                    document.getElementById("manualSearchInput").value = detectedRef;
+                    document.getElementById("clearSearchBtn").classList.remove("hidden");
+                    executeSearch(detectedRef);
+                } else {
+                    showToast("No se pudo leer una referencia clara. Intenta acercar más la cámara.");
+                }
+            } catch (error) {
+                loader.classList.add("hidden");
+                console.error("Error escaneando pieza:", error);
+                showToast("Error al analizar la imagen. Revisa tu API Key o conexión.");
+            }
+        }
+
+        async function extractPartRefWithGemini(base64Data) {
+            const key = getApiKey();
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(key)}`;
+            const prompt = `Eres un inspector de piezas de automoción VAG.
+Analiza esta fotografía de una etiqueta o serigrafía de pieza.
+Extrae ÚNICAMENTE la referencia principal de 9 a 11 caracteres alfanuméricos (ej: '5Q0 971 120 AB', '1K0 973 704', '04E 906 023 F').
+Ignora fechas, lotes, códigos de país o códigos auxiliares.
+Devuelve JSON: {"referencia": "CODIGO_DETECTADO"} o {"referencia": "NONE"}.`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: prompt },
+                        { inlineData: { mimeType: "image/jpeg", data: base64Data } }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            referencia: { type: "STRING" }
+                        },
+                        required: ["referencia"]
+                    }
+                }
+            };
+
+            const response = await fetchWithBackoff(url, payload);
+            const text = response?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) return null;
+            const parsed = JSON.parse(text);
+            return parsed.referencia;
+        }
+
+        // --- BÚSQUEDA Y REMARCADO ---
+        function handleManualSearchInput(val) {
+            const clearBtn = document.getElementById("clearSearchBtn");
+            if (val.trim().length > 0) clearBtn.classList.remove("hidden");
+            else clearBtn.classList.add("hidden");
+        }
+
+        function clearManualSearch() {
+            const input = document.getElementById("manualSearchInput");
+            input.value = "";
+            document.getElementById("clearSearchBtn").classList.add("hidden");
+            document.getElementById("resultSection").classList.add("hidden");
+        }
+
+        function executeSearch(query) {
+            const cleanQuery = query.trim();
+            if (!cleanQuery) return;
+
+            const result = findPartInActiveProject(cleanQuery);
+            if (!result) return;
+
+            const resultSection = document.getElementById("resultSection");
+            const cardContainer = document.getElementById("resultCardContainer");
+            const photoHighlightContainer = document.getElementById("photoHighlightContainer");
+            const project = projects.find(p => p.id === activeProjectId);
+
+            resultSection.classList.remove("hidden");
+
+            if (result.status === "exact" || result.status === "fuzzy") {
+                const isFuzzy = result.status === "fuzzy";
+                highlightedItemIndex = result.index;
+
+                cardContainer.innerHTML = `
+                    <div class="rounded-2xl bg-emerald-950/80 border-2 ${isFuzzy ? 'border-amber-400' : 'border-emerald-400'} p-4 shadow-xl shadow-emerald-950/50 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${isFuzzy ? 'bg-amber-400 text-slate-950' : 'bg-emerald-400 text-slate-950'} text-xs font-extrabold uppercase tracking-wide">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                ${isFuzzy ? 'COINCIDENCIA CERCANA' : 'PIEZA EN LISTADO'}
+                            </span>
+                            <span class="text-xs font-mono font-bold text-emerald-300 bg-emerald-900/60 px-2.5 py-1 rounded-lg">
+                                Fila #${result.item.row}
+                            </span>
+                        </div>
+
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider text-emerald-300/80 font-semibold">Referencia en listado</p>
+                            <p class="text-2xl font-mono font-extrabold text-white tracking-tight mt-0.5 select-all">${result.item.ref}</p>
+                            ${isFuzzy ? `<p class="text-xs text-amber-300 mt-1">Leído en pieza: <span class="font-mono font-bold">${result.searchedRef}</span></p>` : ''}
+                        </div>
+
+                        <div class="bg-slate-950/70 rounded-xl p-3 border border-emerald-500/30">
+                            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-0.5">Descripción (Columna Contigua)</p>
+                            <p class="text-sm font-semibold text-white leading-snug">${result.item.desc || 'Sin descripción'}</p>
+                        </div>
+                    </div>
+                `;
+
+                if (project && project.type === "photo" && project.imageUrl) {
+                    photoHighlightContainer.classList.remove("hidden");
+                    renderPhotoHighlight(project, result.item);
+                } else {
+                    photoHighlightContainer.classList.add("hidden");
+                }
+
+                renderFullCatalogTable(true);
+                addToHistory(result.item.ref, result.item.desc, true);
+
+            } else {
+                highlightedItemIndex = null;
+                photoHighlightContainer.classList.add("hidden");
+                renderFullCatalogTable(false);
+
+                cardContainer.innerHTML = `
+                    <div class="rounded-2xl bg-red-950/80 border-2 border-red-500 p-4 shadow-xl shadow-red-950/40 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-500 text-white text-xs font-extrabold uppercase tracking-wide">
+                                <i data-lucide="x-octagon" class="w-4 h-4"></i>
+                                NO ESTÁ EN EL LISTADO
+                            </span>
+                            <span class="text-xs font-semibold text-red-300">0 coincidencias</span>
+                        </div>
+
+                        <div>
+                            <p class="text-[11px] uppercase tracking-wider text-red-300/80 font-semibold">Referencia leída / buscada</p>
+                            <p class="text-2xl font-mono font-extrabold text-white tracking-tight mt-0.5">${result.searchedRef.toUpperCase()}</p>
+                        </div>
+
+                        <p class="text-xs text-red-200/90 bg-red-900/40 p-2.5 rounded-xl border border-red-500/30">
+                            Verifica que la referencia sea correcta o cambia de listado en el selector superior.
+                        </p>
+                    </div>
+                `;
+                addToHistory(result.searchedRef.toUpperCase(), "No encontrada en el listado", false);
+            }
+
+            if (typeof lucide !== "undefined" && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        }
+
+        // --- TABLA COMPLETA INTERACTIVA CON FILTRO, BOTÓN "PROBAR" Y AUTO-SCROLL ---
+        function handleCatalogFilterInput(val) {
+            catalogFilterText = val.trim();
+            const clearBtn = document.getElementById("clearCatalogFilterBtn");
+            if (catalogFilterText.length > 0) clearBtn.classList.remove("hidden");
+            else clearBtn.classList.add("hidden");
+            renderFullCatalogTable(false);
+        }
+
+        function clearCatalogFilter() {
+            const input = document.getElementById("catalogFilterInput");
+            input.value = "";
+            catalogFilterText = "";
+            document.getElementById("clearCatalogFilterBtn").classList.add("hidden");
+            renderFullCatalogTable(false);
+        }
+
+        function testPartFromCatalog(ref) {
+            const manualInput = document.getElementById("manualSearchInput");
+            manualInput.value = ref;
+            document.getElementById("clearSearchBtn").classList.remove("hidden");
+            executeSearch(ref);
+        }
+
+        function renderFullCatalogTable(shouldScrollToHighlight = false) {
+            const project = projects.find(p => p.id === activeProjectId);
+            const tbody = document.getElementById("fullCatalogTableBody");
+            const badge = document.getElementById("catalogCounterBadge");
+            if (!project || !tbody) return;
+
+            const normFilter = normalizeRef(catalogFilterText);
+            const lowerFilter = catalogFilterText.toLowerCase();
+
+            const filteredEntries = project.items
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) => {
+                    if (!catalogFilterText) return true;
+                    return (
+                        item.normRef.includes(normFilter) ||
+                        item.ref.toLowerCase().includes(lowerFilter) ||
+                        (item.desc && item.desc.toLowerCase().includes(lowerFilter))
+                    );
+                });
+
+            badge.textContent = catalogFilterText
+                ? `${filteredEntries.length.toLocaleString()} / ${project.items.length.toLocaleString()} pzs`
+                : `${project.items.length.toLocaleString()} piezas`;
+
+            if (filteredEntries.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="py-8 px-4 text-center text-xs text-slate-500">
+                            No hay piezas que coincidan con "<span class="font-mono text-slate-300">${catalogFilterText}</span>".
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filteredEntries.map(({ item, idx }) => {
+                const isTarget = highlightedItemIndex === idx;
+                const safeRef = String(item.ref).replace(/'/g, "\\'");
+                return `
+                    <tr id="catalog-row-${idx}" onclick="testPartFromCatalog('${safeRef}')"
+                        class="cursor-pointer transition-colors ${isTarget ? 'row-highlighted text-white font-bold' : 'hover:bg-slate-800/50 text-slate-300'}">
+                        <td class="py-2.5 px-2.5 font-mono text-[11px] ${isTarget ? 'text-[#ccff00]' : 'text-slate-500'}">${item.row}</td>
+                        <td class="py-2.5 px-2.5 font-mono text-xs whitespace-nowrap ${isTarget ? 'text-[#ccff00]' : 'text-white font-semibold'}">${item.ref}</td>
+                        <td class="py-2.5 px-2.5 text-xs ${isTarget ? 'text-white' : 'text-slate-400'}">${item.desc || '—'}</td>
+                        <td class="py-2.5 px-2 text-right" onclick="event.stopPropagation()">
+                            <button type="button" onclick="testPartFromCatalog('${safeRef}')"
+                                    class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold transition-all active:scale-95 ${isTarget ? 'bg-[#ccff00] text-slate-950' : 'bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30'}">
+                                <span>Probar</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            if (shouldScrollToHighlight && highlightedItemIndex !== null) {
+                setTimeout(() => {
+                    const targetRow = document.getElementById(`catalog-row-${highlightedItemIndex}`);
+                    if (targetRow) {
+                        targetRow.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }
+                }, 120);
+            }
+        }
+
+        // --- RECUADRO ESPACIAL SOBRE FOTO DE LISTADO ---
+        function renderPhotoHighlight(project, item) {
+            document.getElementById("photoListWrapper").classList.remove("hidden");
+            document.getElementById("photoViewerSubtitle").textContent = `Línea #${item.row}`;
+
+            const img = document.getElementById("listSourceImage");
+            const box = document.getElementById("boundingBoxHighlight");
+            img.src = project.imageUrl;
+
+            if (item.box && item.box.length === 4) {
+                const [ymin, xmin, ymax, xmax] = item.box;
+                box.style.top = `${ymin / 10}%`;
+                box.style.left = `${xmin / 10}%`;
+                box.style.height = `${(ymax - ymin) / 10}%`;
+                box.style.width = `${(xmax - xmin) / 10}%`;
+                box.classList.remove("hidden");
+            } else {
+                box.classList.add("hidden");
+            }
+        }
+
+        // --- HISTORIAL DE SESIÓN ---
+        function addToHistory(ref, desc, found) {
+            scanHistory.unshift({
+                ref,
+                desc,
+                found,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            if (scanHistory.length > 15) scanHistory.pop();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById("scanHistoryList");
+            if (scanHistory.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 rounded-2xl bg-slate-900/50 border border-slate-800/60 text-xs text-slate-500">Aún no has escaneado ninguna pieza en esta sesión.</div>`;
+                return;
+            }
+
+            container.innerHTML = scanHistory.map(item => `
+                <div onclick="executeSearch('${item.ref}')" class="cursor-pointer flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 active:scale-[0.99] transition-all">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center ${item.found ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'}">
+                            <i data-lucide="${item.found ? 'check' : 'x'}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-mono text-xs font-bold text-white truncate">${item.ref}</p>
+                            <p class="text-[11px] text-slate-400 truncate">${item.desc}</p>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-mono text-slate-500 ml-2 flex-shrink-0">${item.time}</span>
+                </div>
+            `).join("");
+            if (typeof lucide !== "undefined" && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        }
+
+        function clearHistory() {
+            scanHistory = [];
+            renderHistory();
+        }
+
+        // --- MODAL: CARGAR EXCEL/CSV O FOTO DE LISTADO ---
+        function openUploadModal() {
+            document.getElementById("uploadModal").classList.remove("hidden");
+            document.getElementById("newProjectName").value = "";
+            document.getElementById("excelColumnMapper").classList.add("hidden");
+            document.getElementById("excelFileNameLabel").textContent = "Seleccionar archivo .XLSX, .XLS o .CSV";
+        }
+
+        function closeUploadModal() {
+            document.getElementById("uploadModal").classList.add("hidden");
+        }
+
+        function switchUploadTab(tab) {
+            const excelBtn = document.getElementById("tabExcelBtn");
+            const photoBtn = document.getElementById("tabPhotoBtn");
+            const excelPanel = document.getElementById("excelUploadPanel");
+            const photoPanel = document.getElementById("photoUploadPanel");
+
+            if (tab === "excel") {
+                excelBtn.className = "py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-sky-600 text-white shadow";
+                photoBtn.className = "py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-400 hover:text-white";
+                excelPanel.classList.remove("hidden");
+                photoPanel.classList.add("hidden");
+            } else {
+                photoBtn.className = "py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-sky-600 text-white shadow";
+                excelBtn.className = "py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-400 hover:text-white";
+                photoPanel.classList.remove("hidden");
+                excelPanel.classList.add("hidden");
+            }
+        }
+
+        function handleExcelFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById("excelFileNameLabel").textContent = file.name;
+            if (!document.getElementById("newProjectName").value) {
+                document.getElementById("newProjectName").value = file.name.replace(/\.[^/.]+$/, "");
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    if (typeof XLSX === "undefined") {
+                        showToast("Cargando lector Excel... reintenta en un segundo.");
+                        return;
+                    }
+                    const data = new Uint8Array(e.target.result);
+                    tempExcelWorkbook = XLSX.read(data, { type: "array" });
+                    const firstSheetName = tempExcelWorkbook.SheetNames[0];
+                    const worksheet = tempExcelWorkbook.Sheets[firstSheetName];
+                    tempExcelRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+
+                    if (tempExcelRows.length < 1) {
+                        showToast("El archivo parece estar vacío.");
+                        return;
+                    }
+
+                    populateColumnSelectors(tempExcelRows);
+                } catch (err) {
+                    console.error("Error leyendo Excel/CSV:", err);
+                    showToast("No se pudo leer el archivo.");
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function populateColumnSelectors(rows) {
+            const refSelect = document.getElementById("refColSelect");
+            const descSelect = document.getElementById("descColSelect");
+            refSelect.innerHTML = "";
+            descSelect.innerHTML = "";
+
+            const maxCols = Math.min(15, Math.max(...rows.slice(0, 10).map(r => r.length)));
+            const headerRow = rows[0] || [];
+
+            let detectedRefCol = 0;
+            let detectedDescCol = 1;
+
+            for (let c = 0; c < maxCols; c++) {
+                const colLetter = XLSX.utils.encode_col(c);
+                const sampleHeader = String(headerRow[c] || `Columna ${colLetter}`).substring(0, 22);
+                const label = `${colLetter}: ${sampleHeader}`;
+
+                refSelect.add(new Option(label, c));
+                descSelect.add(new Option(label, c));
+
+                const lowerH = sampleHeader.toLowerCase();
+                if (lowerH.includes("ref") || lowerH.includes("part") || lowerH.includes("pieza") || lowerH.includes("código")) {
+                    detectedRefCol = c;
+                    detectedDescCol = c + 1 < maxCols ? c + 1 : c;
+                }
+            }
+
+            for (let r = 0; r < Math.min(15, rows.length); r++) {
+                for (let c = 0; c < maxCols; c++) {
+                    const val = normalizeRef(rows[r][c]);
+                    if (/^[A-Z0-9]{9,11}$/.test(val)) {
+                        detectedRefCol = c;
+                        detectedDescCol = c + 1 < maxCols ? c + 1 : c;
+                        break;
+                    }
+                }
+            }
+
+            refSelect.value = detectedRefCol;
+            descSelect.value = detectedDescCol;
+
+            document.getElementById("excelRowCountPreview").textContent = `${rows.length.toLocaleString()} filas`;
+            document.getElementById("excelColumnMapper").classList.remove("hidden");
+        }
+
+        async function saveExcelProject() {
+            const nameInput = document.getElementById("newProjectName").value.trim();
+            const projectName = nameInput || `Listado Excel (${new Date().toLocaleDateString()})`;
+            const refCol = parseInt(document.getElementById("refColSelect").value, 10);
+            const descCol = parseInt(document.getElementById("descColSelect").value, 10);
+
+            const items = [];
+            for (let i = 0; i < tempExcelRows.length; i++) {
+                const row = tempExcelRows[i];
+                const rawRef = String(row[refCol] || "").trim();
+                const normRef = normalizeRef(rawRef);
+
+                if (normRef.length >= 5 && normRef !== "REFERENCIA" && normRef !== "PARTNUMBER") {
+                    items.push({
+                        row: i + 1,
+                        ref: rawRef,
+                        normRef: normRef,
+                        desc: String(row[descCol] || "").trim()
+                    });
+                }
+            }
+
+            if (items.length === 0) {
+                showToast("No se encontraron referencias válidas en la columna elegida.");
+                return;
+            }
+
+            const newProject = {
+                id: "proj-" + Date.now(),
+                name: projectName,
+                type: "excel",
+                createdAt: Date.now(),
+                items: items
+            };
+
+            projects.unshift(newProject);
+            await saveProjectToDB(newProject);
+            activeProjectId = newProject.id;
+            renderProjectSelector();
+            switchProject(activeProjectId);
+            closeUploadModal();
+            showToast(`¡${items.length.toLocaleString()} piezas importadas con éxito!`);
+        }
+
+        async function handleListPhotoSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            event.target.value = "";
+
+            if (!getApiKey()) {
+                openApiModal();
+                showToast("Configura primero tu API Key de Gemini");
+                return;
+            }
+
+            const processingBox = document.getElementById("photoListProcessing");
+            processingBox.classList.remove("hidden");
+
+            try {
+                const base64Image = await compressImageToBase64(file, 1400);
+                const fullDataUrl = `data:image/jpeg;base64,${base64Image}`;
+                const extractedItems = await extractListTableWithGemini(base64Image);
+
+                processingBox.classList.add("hidden");
+
+                if (!extractedItems || extractedItems.length === 0) {
+                    showToast("No se pudieron extraer piezas de la foto.");
+                    return;
+                }
+
+                const nameInput = document.getElementById("newProjectName").value.trim();
+                const projectName = nameInput || `Listado Foto (${extractedItems.length} pzs)`;
+
+                const formattedItems = extractedItems.map((it, idx) => ({
+                    row: idx + 1,
+                    ref: it.referencia,
+                    normRef: normalizeRef(it.referencia),
+                    desc: it.descripcion || "",
+                    box: it.box_2d || null
+                }));
+
+                const newProject = {
+                    id: "photo-" + Date.now(),
+                    name: projectName,
+                    type: "photo",
+                    imageUrl: fullDataUrl,
+                    createdAt: Date.now(),
+                    items: formattedItems
+                };
+
+                projects.unshift(newProject);
+                await saveProjectToDB(newProject);
+                activeProjectId = newProject.id;
+                renderProjectSelector();
+                switchProject(activeProjectId);
+                closeUploadModal();
+                showToast(`¡${formattedItems.length} piezas digitalizadas de la foto!`);
+
+            } catch (err) {
+                processingBox.classList.add("hidden");
+                console.error("Error procesando foto de listado:", err);
+                showToast("Error al digitalizar la foto del listado.");
+            }
+        }
+
+        async function extractListTableWithGemini(base64Data) {
+            const key = getApiKey();
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(key)}`;
+            const prompt = `Analiza esta imagen de un listado o tabla de piezas de automoción.
+Extrae todas las filas con referencias VAG (9-11 caracteres alfanuméricos, ej: '5Q0 971 120 AB') junto con su descripción contigua.
+Devuelve para cada fila box_2d: [ymin, xmin, ymax, xmax] normalizado de 0 a 1000.`;
+
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: prompt },
+                        { inlineData: { mimeType: "image/jpeg", data: base64Data } }
+                    ]
+                }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                referencia: { type: "STRING" },
+                                descripcion: { type: "STRING" },
+                                box_2d: {
+                                    type: "ARRAY",
+                                    items: { type: "INTEGER" }
+                                }
+                            },
+                            required: ["referencia", "descripcion", "box_2d"]
+                        }
+                    }
+                }
+            };
+
+            const response = await fetchWithBackoff(url, payload);
+            const text = response?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) return [];
+            return JSON.parse(text);
+        }
+
+        // --- UTILIDADES ---
+        function compressImageToBase64(file, maxDim) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                        }
+                        const canvas = document.createElement("canvas");
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+                        resolve(dataUrl.split(",")[1]);
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function fetchWithBackoff(url, payload, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return await res.json();
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById("toastNotification");
+            document.getElementById("toastMessage").textContent = msg;
+            toast.classList.remove("hidden");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
