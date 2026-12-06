@@ -1,11 +1,11 @@
-const CACHE = 'partfinder-vag-v10';
+const CACHE = 'partfinder-vag-v11';
 const CORE = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './assets/styles.css', './assets/lucide.min.js', './assets/xlsx.full.min.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(Promise.all([
-    caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))),
+    caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('partfinder-vag-') && key !== CACHE).map(key => caches.delete(key)))),
     self.clients.claim()
   ]));
 });
