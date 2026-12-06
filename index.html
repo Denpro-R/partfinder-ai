@@ -161,15 +161,15 @@
             </div>
         </section>
 
-        <!-- ESTADO DE PROCESAMIENTO IA -->
+        <!-- ESTADO DE PROCESAMIENTO OCR -->
         <div id="aiScanningLoader" class="hidden rounded-2xl bg-slate-900 border border-sky-500/40 p-5 text-center space-y-3 relative overflow-hidden">
             <div class="scan-bar"></div>
             <div class="w-12 h-12 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center mx-auto animate-pulse">
                 <i data-lucide="scan-line" class="w-6 h-6"></i>
             </div>
             <div>
-                <h3 class="font-bold text-white text-sm">Analizando etiqueta con Gemini AI...</h3>
-                <p class="text-xs text-slate-400 mt-0.5">Extrayendo referencia VAG (9-11 caracteres)</p>
+                <h3 class="font-bold text-white text-sm">Leyendo referencia en este dispositivo...</h3>
+                <p id="scanStatusText" class="text-xs text-slate-400 mt-0.5">Preparando reconocimiento de texto</p>
             </div>
         </div>
 
@@ -349,7 +349,7 @@
 
     <script>
         // --- CONFIGURACIÓN Y ESTADO GLOBAL ---
-        const apiKey = ""; // Inyectado automáticamente en tiempo de ejecución
+        const apiKey = ""; // La foto de listados aún requiere un servicio de Gemini configurado.
         const MODEL_NAME = "gemini-3-flash-preview";
 
         // Proyecto por defecto con 15 referencias VAG de 9 a 11 caracteres alfanuméricos
@@ -614,70 +614,109 @@
             showToast("Listado eliminado");
         }
 
-        // --- ESCANEO DE PIEZA CON CÁMARA Y GEMINI API ---
+        // --- ESCANEO DE REFERENCIAS EN EL DISPOSITIVO ---
+        let ocrScriptPromise = null;
+        let ocrWorkerPromise = null;
+
+        function loadOcrScript() {
+            if (window.Tesseract) return Promise.resolve();
+            if (!ocrScriptPromise) {
+                ocrScriptPromise = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = './assets/ocr/tesseract.min.js';
+                    script.onload = resolve;
+                    script.onerror = () => reject(new Error('No se pudo cargar el lector OCR'));
+                    document.head.appendChild(script);
+                }).catch(error => { ocrScriptPromise = null; throw error; });
+            }
+            return ocrScriptPromise;
+        }
+
+        async function getOcrWorker() {
+            if (!ocrWorkerPromise) {
+                ocrWorkerPromise = (async () => {
+                    await loadOcrScript();
+                    const base = new URL('./assets/ocr/', document.baseURI).href.replace(/\/$/, '');
+                    const worker = await Tesseract.createWorker('eng', 1, {
+                        workerPath: `${base}/worker.min.js`,
+                        corePath: base,
+                        langPath: base,
+                        workerBlobURL: false
+                    });
+                    await worker.setParameters({
+                        tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -./',
+                        preserve_interword_spaces: '1'
+                    });
+                    return worker;
+                })().catch(error => { ocrWorkerPromise = null; throw error; });
+            }
+            return ocrWorkerPromise;
+        }
+
+        function extractPartRefFromOcrText(text) {
+            const project = projects.find(p => p.id === activeProjectId);
+            const candidates = [];
+            const lines = String(text || '').toUpperCase().split(/\r?\n/);
+            for (const [lineIndex, rawLine] of [...lines, lines.join(' ')].entries()) {
+                const tokens = rawLine.match(/[A-Z0-9]+/g) || [];
+                for (let start = 0; start < tokens.length; start++) {
+                    let joined = '';
+                    for (let end = start; end < Math.min(start + 5, tokens.length); end++) {
+                        joined += tokens[end];
+                        if (joined.length > 11) break;
+                        if (joined.length >= 9 && /\d/.test(joined.slice(0, 3)) &&
+                            (joined.match(/\d/g) || []).length >= 3) {
+                            candidates.push({ value: joined, crossLine: lineIndex === lines.length });
+                        }
+                    }
+                }
+            }
+            let best = null;
+            let bestScore = -1;
+            for (const { value: candidate, crossLine } of candidates) {
+                const match = project ? findPartInActiveProject(candidate) : null;
+                const score = match?.item
+                    ? (match.status === 'exact' ? 100 : 70) +
+                      (normalizeRef(candidate).length === match.item.normRef.length ? 20 : 0)
+                    : (!crossLine && /\d/.test(candidate[0]) ? 1 + (candidate.length - 9) * 0.1 : 0);
+                if (score > bestScore) { best = candidate; bestScore = score; }
+            }
+            return bestScore > 0 ? best : null;
+        }
+
         async function handlePartPhotoUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
             event.target.value = "";
 
             const loader = document.getElementById("aiScanningLoader");
+            const status = document.getElementById("scanStatusText");
             const resultSection = document.getElementById("resultSection");
             loader.classList.remove("hidden");
             resultSection.classList.add("hidden");
+            status.textContent = "Preparando reconocimiento de texto";
 
             try {
-                const base64Image = await compressImageToBase64(file, 1024);
-                const detectedRef = await extractPartRefWithGemini(base64Image);
+                const base64Image = await compressImageToBase64(file, 1600);
+                const worker = await getOcrWorker();
+                status.textContent = "Leyendo la etiqueta de la pieza";
+                const { data } = await worker.recognize(`data:image/jpeg;base64,${base64Image}`);
+                const detectedRef = extractPartRefFromOcrText(data?.text);
 
                 loader.classList.add("hidden");
 
-                if (detectedRef && detectedRef !== "NONE") {
+                if (detectedRef) {
                     document.getElementById("manualSearchInput").value = detectedRef;
                     document.getElementById("clearSearchBtn").classList.remove("hidden");
                     executeSearch(detectedRef);
                 } else {
-                    showToast("No se pudo leer una referencia clara. Intenta acercar más la cámara.");
+                    showToast("No se leyó una referencia clara. Acerca la etiqueta y vuelve a intentar.");
                 }
             } catch (error) {
                 loader.classList.add("hidden");
                 console.error("Error escaneando pieza:", error);
-                showToast("Error al analizar la imagen. Revisa tu conexión.");
+                showToast("No se pudo iniciar o usar el lector OCR. Revisa la conexión y prueba de nuevo.");
             }
-        }
-
-        async function extractPartRefWithGemini(base64Data) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${apiKey}`;
-            const prompt = `Eres un inspector de piezas de automoción VAG.
-Analiza esta fotografía de una etiqueta o serigrafía de pieza.
-Extrae ÚNICAMENTE la referencia principal de 9 a 11 caracteres alfanuméricos (ej: '5Q0 971 120 AB', '1K0 973 704', '04E 906 023 F').
-Ignora fechas, lotes, códigos de país o códigos auxiliares.
-Devuelve JSON: {"referencia": "CODIGO_DETECTADO"} o {"referencia": "NONE"}.`;
-
-            const payload = {
-                contents: [{
-                    role: "user",
-                    parts: [
-                        { text: prompt },
-                        { inlineData: { mimeType: "image/jpeg", data: base64Data } }
-                    ]
-                }],
-                generationConfig: {
-                    responseMimeType: "application/json",
-                    responseSchema: {
-                        type: "OBJECT",
-                        properties: {
-                            referencia: { type: "STRING" }
-                        },
-                        required: ["referencia"]
-                    }
-                }
-            };
-
-            const response = await fetchWithBackoff(url, payload);
-            const text = response?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!text) return null;
-            const parsed = JSON.parse(text);
-            return parsed.referencia;
         }
 
         // --- BÚSQUEDA Y REMARCADO ---
