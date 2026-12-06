@@ -81,12 +81,12 @@
     <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-4 pt-3 pb-3">
         <div class="flex items-center justify-between mb-2.5">
             <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20">
-                    <i data-lucide="cpu" class="w-5 h-5 text-white"></i>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <i data-lucide="cpu" class="w-6 h-6 text-white"></i>
                 </div>
                 <div>
-                    <h1 class="font-extrabold text-base tracking-tight text-white leading-none">PartFinder <span class="text-sky-400">AI</span></h1>
-                    <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase mt-0.5">VAG Ref Inspector</p>
+                    <h1 class="font-extrabold text-lg tracking-tight text-white leading-none">PartFinder <span class="text-sky-400">AI</span></h1>
+                    <p class="text-[11px] text-slate-400 font-medium tracking-wider uppercase mt-0.5">VAG Ref Inspector</p>
                 </div>
             </div>
 
@@ -203,7 +203,7 @@
                     <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
                         <i data-lucide="list-checks" class="w-3.5 h-3.5 text-[#ccff00]"></i> Listado Cargado
                     </h3>
-                    <p class="text-[11px] text-slate-400">Toca cualquier fila o botón <span class="font-mono text-[#ccff00]">Probar</span> para remarcarla</p>
+                    <p class="text-[11px] text-slate-400">Las piezas encontradas quedan marcadas. Pulsa <span class="font-mono text-[#ccff00]">Borrar</span> para quitar una marca.</p>
                 </div>
                 <span id="catalogCounterBadge" class="text-[11px] font-mono bg-slate-900 border border-slate-800 text-sky-400 px-2.5 py-1 rounded-lg">
                     0 piezas
@@ -215,9 +215,9 @@
                 <i data-lucide="filter" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 <input type="text" id="catalogFilterInput" placeholder="Filtrar listado por referencia o descripción..."
                        oninput="handleCatalogFilterInput(this.value)"
-                       class="w-full bg-slate-900/90 border border-slate-800 text-white text-xs rounded-xl pl-9 pr-8 py-2.5 placeholder:text-slate-500 focus:outline-none focus:border-[#ccff00]/70 transition-colors">
-                <button type="button" id="clearCatalogFilterBtn" onclick="clearCatalogFilter()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
-                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                       class="w-full bg-slate-900/90 border border-slate-800 text-white text-xs rounded-xl pl-9 pr-12 py-3 placeholder:text-slate-500 focus:outline-none focus:border-[#ccff00]/70 transition-colors">
+                <button type="button" id="clearCatalogFilterBtn" onclick="clearCatalogFilter()" aria-label="Borrar filtro" class="hidden absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
@@ -711,6 +711,11 @@ Devuelve JSON: {"referencia": "CODIGO_DETECTADO"} o {"referencia": "NONE"}.`;
             if (result.status === "exact" || result.status === "fuzzy") {
                 const isFuzzy = result.status === "fuzzy";
                 highlightedItemIndex = result.index;
+                if (project && !Array.isArray(project.markedItems)) project.markedItems = [];
+                if (project && !project.markedItems.includes(result.index)) {
+                    project.markedItems.push(result.index);
+                    saveProjectToDB(project);
+                }
 
                 cardContainer.innerHTML = `
                     <div class="rounded-2xl bg-emerald-950/80 border-2 ${isFuzzy ? 'border-amber-400' : 'border-emerald-400'} p-4 shadow-xl shadow-emerald-950/50 space-y-3">
@@ -778,7 +783,7 @@ Devuelve JSON: {"referencia": "CODIGO_DETECTADO"} o {"referencia": "NONE"}.`;
             lucide.createIcons();
         }
 
-        // --- TABLA COMPLETA INTERACTIVA CON FILTRO, BOTÓN "PROBAR" Y AUTO-SCROLL ---
+        // --- TABLA COMPLETA CON MARCAS PERSISTENTES, FILTRO Y AUTO-SCROLL ---
         function handleCatalogFilterInput(val) {
             catalogFilterText = val.trim();
             const clearBtn = document.getElementById("clearCatalogFilterBtn");
@@ -795,11 +800,13 @@ Devuelve JSON: {"referencia": "CODIGO_DETECTADO"} o {"referencia": "NONE"}.`;
             renderFullCatalogTable(false);
         }
 
-        function testPartFromCatalog(ref) {
-            const manualInput = document.getElementById("manualSearchInput");
-            manualInput.value = ref;
-            document.getElementById("clearSearchBtn").classList.remove("hidden");
-            executeSearch(ref);
+        function clearMarkedPart(index) {
+            const project = projects.find(p => p.id === activeProjectId);
+            if (!project || !Array.isArray(project.markedItems)) return;
+            project.markedItems = project.markedItems.filter(itemIndex => itemIndex !== index);
+            if (highlightedItemIndex === index) highlightedItemIndex = null;
+            saveProjectToDB(project);
+            renderFullCatalogTable(false);
         }
 
         function renderFullCatalogTable(shouldScrollToHighlight = false) {
@@ -838,19 +845,18 @@ Devuelve JSON: {"referencia": "CODIGO_DETECTADO"} o {"referencia": "NONE"}.`;
             }
 
             tbody.innerHTML = filteredEntries.map(({ item, idx }) => {
-                const isTarget = highlightedItemIndex === idx;
-                const safeRef = String(item.ref).replace(/'/g, "\\'");
+                const isTarget = Array.isArray(project.markedItems) && project.markedItems.includes(idx);
                 return `
-                    <tr id="catalog-row-${idx}" onclick="testPartFromCatalog('${safeRef}')"
-                        class="cursor-pointer transition-colors ${isTarget ? 'row-highlighted text-white font-bold' : 'hover:bg-slate-800/50 text-slate-300'}">
+                    <tr id="catalog-row-${idx}"
+                        class="transition-colors ${isTarget ? 'row-highlighted text-white font-bold' : 'hover:bg-slate-800/50 text-slate-300'}">
                         <td class="py-2.5 px-2.5 font-mono text-[11px] ${isTarget ? 'text-[#ccff00]' : 'text-slate-500'}">${item.row}</td>
                         <td class="py-2.5 px-2.5 font-mono text-xs whitespace-nowrap ${isTarget ? 'text-[#ccff00]' : 'text-white font-semibold'}">${item.ref}</td>
                         <td class="py-2.5 px-2.5 text-xs ${isTarget ? 'text-white' : 'text-slate-400'}">${item.desc || '—'}</td>
-                        <td class="py-2.5 px-2 text-right" onclick="event.stopPropagation()">
-                            <button type="button" onclick="testPartFromCatalog('${safeRef}')"
-                                    class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold transition-all active:scale-95 ${isTarget ? 'bg-[#ccff00] text-slate-950' : 'bg-sky-500/15 hover:bg-sky-500/25 text-sky-400 border border-sky-500/30'}">
-                                <span>Probar</span>
-                            </button>
+                        <td class="py-2.5 px-2 text-right">
+                            ${isTarget ? `<button type="button" onclick="clearMarkedPart(${idx})" aria-label="Borrar marca de la fila ${item.row}"
+                                    class="inline-flex items-center justify-center min-h-9 px-2 py-1 rounded-lg text-[10px] font-bold transition-all active:scale-95 bg-[#ccff00] text-slate-950">
+                                <span>Borrar</span>
+                            </button>` : '<span class="text-slate-600">—</span>'}
                         </td>
                     </tr>
                 `;
