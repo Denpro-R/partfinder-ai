@@ -124,8 +124,8 @@
 
         <!-- ZONA DE ESCANEO Y BÚSQUEDA -->
         <section class="space-y-3">
-            <!-- Botón principal de cámara trasera -->
-            <label for="partCameraInput" class="block cursor-pointer group">
+            <!-- Botón principal de lectura con Atajos de iOS -->
+            <button type="button" onclick="startShortcutScan()" class="block w-full text-left cursor-pointer group">
                 <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-600 via-blue-700 to-indigo-800 p-5 shadow-xl shadow-blue-900/30 border border-sky-400/30 active:scale-[0.98] transition-all">
                     <div class="flex items-center justify-between">
                         <div class="space-y-1">
@@ -140,7 +140,7 @@
                         </div>
                     </div>
                 </div>
-            </label>
+            </button>
             <input type="file" id="partCameraInput" accept="image/*" capture="environment" class="hidden" onchange="openPhotoScan(event)">
 
             <!-- Buscador Manual Rápido -->
@@ -338,6 +338,24 @@
                 </div>
             </div>
 
+        </div>
+    </div>
+
+    <!-- RESULTADO DEL ATAJO: LA PWA DEL IPHONE CONSERVA SU PROPIO ALMACENAMIENTO -->
+    <div id="shortcutScanModal" class="hidden fixed inset-0 z-[60] bg-slate-950/95 flex flex-col justify-end p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div class="rounded-2xl bg-slate-900 border border-slate-700 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <p class="font-bold text-white">Lectura del iPhone</p>
+                <button type="button" onclick="closeShortcutScan()" class="text-slate-300 p-2" aria-label="Cerrar lectura"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <p class="text-sm text-slate-300">El Atajo «PartFinder OCR» hace la foto y copia el texto. Vuelve a esta app con el selector de apps y pulsa «Leer resultado».</p>
+            <p class="text-xs text-slate-400">Configuración inicial en Atajos: Tomar foto → Extraer texto de imagen → Copiar en portapapeles.</p>
+            <button type="button" onclick="launchShortcut()" class="w-full rounded-xl bg-slate-800 border border-slate-700 py-3 text-white font-semibold">Abrir Atajo</button>
+            <button type="button" onclick="readShortcutResult()" class="w-full rounded-xl bg-sky-600 py-3 text-white font-bold">Leer resultado</button>
+            <input id="shortcutTextInput" type="text" placeholder="Referencia detectada" class="w-full bg-slate-950 border border-slate-600 rounded-xl px-4 py-3 text-white font-mono uppercase focus:outline-none focus:border-sky-500">
+            <p id="shortcutScanFeedback" class="hidden text-xs text-amber-300"></p>
+            <button type="button" onclick="searchShortcutText()" class="w-full rounded-xl bg-slate-800 border border-slate-700 py-3 text-white font-bold">Buscar referencia</button>
+            <button type="button" onclick="openCameraFallback()" class="w-full py-2 text-sm text-slate-400">Usar cámara normal</button>
         </div>
     </div>
 
@@ -540,11 +558,11 @@
                 };
             }
 
-            // 3. Coincidencia parcial de bloque central (>= 6 caracteres)
+            // 3. Coincidencia parcial: siempre requiere confirmación
             const partialIndex = project.items.findIndex(item => item.normRef.includes(normQuery));
             if (partialIndex !== -1 && normQuery.length >= 6) {
                 return {
-                    status: "exact",
+                    status: "fuzzy",
                     item: project.items[partialIndex],
                     index: partialIndex,
                     searchedRef: queryRef
@@ -637,6 +655,78 @@
             showToast("Listado eliminado");
         }
 
+        // --- PUENTE CON EL OCR NATIVO DE ATAJOS EN IOS ---
+        const SHORTCUT_NAME = 'PartFinder OCR';
+
+        function startShortcutScan() {
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (!isIOS) {
+                document.getElementById('partCameraInput').click();
+                return;
+            }
+            document.getElementById('shortcutTextInput').value = '';
+            document.getElementById('shortcutScanFeedback').classList.add('hidden');
+            document.getElementById('shortcutScanModal').classList.remove('hidden');
+            if (localStorage.getItem('partfinder_shortcut_ready') === '1') launchShortcut();
+        }
+
+        function launchShortcut() {
+            localStorage.setItem('partfinder_shortcut_ready', '1');
+            window.location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT_NAME)}`;
+        }
+
+        function closeShortcutScan() {
+            document.getElementById('shortcutScanModal').classList.add('hidden');
+        }
+
+        function openCameraFallback() {
+            closeShortcutScan();
+            document.getElementById('partCameraInput').click();
+        }
+
+        function setShortcutFeedback(message) {
+            const feedback = document.getElementById('shortcutScanFeedback');
+            feedback.textContent = message;
+            feedback.classList.remove('hidden');
+        }
+
+        async function readShortcutResult() {
+            let raw;
+            try {
+                raw = await navigator.clipboard.readText();
+            } catch (_) {
+                setShortcutFeedback('Mantén pulsado el campo y elige «Pegar».');
+                document.getElementById('shortcutTextInput').focus();
+                return;
+            }
+            if (!raw.trim()) {
+                setShortcutFeedback('No hay texto en el portapapeles. Ejecuta el Atajo o escribe la referencia.');
+                return;
+            }
+            const project = projects.find(p => p.id === activeProjectId);
+            const lines = raw.split(/[\r\n]+/).map(line => normalizeRef(line)).filter(Boolean);
+            const matches = project ? project.items.filter(item => lines.some(line => line.includes(item.normRef))) : [];
+            if (matches.length === 1) {
+                document.getElementById('shortcutTextInput').value = matches[0].ref;
+                setShortcutFeedback('Referencia detectada. Compruébala antes de buscar.');
+            } else {
+                document.getElementById('shortcutTextInput').value = raw.trim().split(/[\r\n]+/)[0].slice(0, 80);
+                setShortcutFeedback(matches.length > 1
+                    ? 'Se han leído varias referencias del listado. Escribe la correcta.'
+                    : 'Comprueba y corrige la referencia detectada antes de buscar.');
+            }
+        }
+
+        function searchShortcutText() {
+            const value = document.getElementById('shortcutTextInput').value.trim();
+            if (!value) { setShortcutFeedback('Primero lee o escribe una referencia.'); return; }
+            closeShortcutScan();
+            document.getElementById('manualSearchInput').value = value;
+            handleManualSearchInput(value);
+            executeSearch(value, 'ocr');
+        }
+
         // --- CÁMARA Y TEXTO NATIVO DE IOS, SIN CARGAR UN MOTOR OCR ---
         let photoScanUrl = null;
 
@@ -708,11 +798,13 @@
 
             if (result.status === "exact" || result.status === "fuzzy") {
                 const isFuzzy = result.status === "fuzzy";
-                highlightedItemIndex = result.index;
-                if (project && !Array.isArray(project.markedItems)) project.markedItems = [];
-                if (project && !project.markedItems.includes(result.index)) {
-                    project.markedItems.push(result.index);
-                    saveProjectToDB(project);
+                highlightedItemIndex = isFuzzy ? null : result.index;
+                if (!isFuzzy) {
+                    if (project && !Array.isArray(project.markedItems)) project.markedItems = [];
+                    if (project && !project.markedItems.includes(result.index)) {
+                        project.markedItems.push(result.index);
+                        saveProjectToDB(project);
+                    }
                 }
 
                 cardContainer.innerHTML = `
@@ -737,6 +829,7 @@
                             <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-0.5">Descripción (Columna Contigua)</p>
                             <p class="text-sm font-semibold text-white leading-snug">${result.item.desc || 'Sin descripción'}</p>
                         </div>
+                        ${isFuzzy ? `<button type="button" onclick="confirmNearMatch(${result.index})" class="w-full rounded-xl bg-amber-400 text-slate-950 py-3 font-bold">Confirmar esta referencia</button>` : ''}
                     </div>
                 `;
 
@@ -748,7 +841,7 @@
                 }
 
                 renderFullCatalogTable(true);
-                addToHistory(result.item.ref, result.item.desc, true);
+                if (!isFuzzy) addToHistory(result.item.ref, result.item.desc, true);
 
             } else {
                 highlightedItemIndex = null;
@@ -779,6 +872,15 @@
             }
 
             lucide.createIcons();
+        }
+
+        function confirmNearMatch(index) {
+            const project = projects.find(p => p.id === activeProjectId);
+            const item = project && project.items[index];
+            if (!item) return;
+            document.getElementById('manualSearchInput').value = item.ref;
+            handleManualSearchInput(item.ref);
+            executeSearch(item.ref, 'manual');
         }
 
         // --- TABLA COMPLETA CON MARCAS PERSISTENTES, FILTRO Y AUTO-SCROLL ---
