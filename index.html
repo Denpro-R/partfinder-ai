@@ -697,11 +697,25 @@
             status.textContent = "Preparando reconocimiento de texto";
 
             try {
-                const base64Image = await compressImageToBase64(file, 1600);
                 const worker = await getOcrWorker();
                 status.textContent = "Leyendo la etiqueta de la pieza";
-                const { data } = await worker.recognize(`data:image/jpeg;base64,${base64Image}`);
-                const detectedRef = extractPartRefFromOcrText(data?.text);
+                // Conservar los píxeles originales: recomprimir la foto puede borrar caracteres finos.
+                const { data } = await worker.recognize(file);
+                let detectedRef = extractPartRefFromOcrText(data?.text);
+                const firstMatch = detectedRef && findPartInActiveProject(detectedRef);
+                if (!firstMatch?.item) {
+                    // En etiquetas con varios códigos, buscar texto disperso en toda la foto.
+                    status.textContent = "Buscando referencias en la etiqueta";
+                    try {
+                        await worker.setParameters({ tessedit_pageseg_mode: '11' });
+                        const sparseResult = await worker.recognize(file);
+                        const sparseRef = extractPartRefFromOcrText(sparseResult.data?.text);
+                        const sparseMatch = sparseRef && findPartInActiveProject(sparseRef);
+                        if (sparseMatch?.item || (!detectedRef && sparseRef)) detectedRef = sparseRef;
+                    } finally {
+                        await worker.setParameters({ tessedit_pageseg_mode: '3' });
+                    }
+                }
 
                 loader.classList.add("hidden");
 
