@@ -1,9 +1,9 @@
-# PartFinder AI · VAG Ref Inspector · v12
+# PartFinder AI · VAG Ref Inspector · v13
 
-El botón «Escanear Pieza» abre una cámara en directo con OCR local LiteRT. No guarda fotos en el carrete ni envía imágenes a un servicio OCR. La primera lectura descarga el motor y sus modelos; por eso requiere conexión. El reconocimiento se ejecuta en el dispositivo y no tiene coste por lectura. La disponibilidad sin conexión del motor tras la primera descarga depende de la caché del navegador.
+El botón «Escanear Pieza» usa OCR local LiteRT con cámara en directo. Cuando detecta una o varias referencias exactas del listado activo, marca todas las filas correspondientes sin pedir confirmación. Las referencias que no coinciden exactamente siguen requiriendo revisión.
 
-Una única referencia con coincidencia exacta debe repetirse en dos lecturas para marcar automáticamente la pieza del listado activo. Si aparecen varias referencias, la app deja elegir. Una lectura sin coincidencia exacta no marca ninguna pieza automáticamente; se muestra para revisión y la búsqueda existente puede proponer una coincidencia cercana que exige confirmación.
+«Nuevo Listado» admite Excel/CSV y fotos. Una foto de listado se lee con el mismo OCR local, presenta las filas detectadas para corregirlas o quitarlas y, al pulsar «Guardar Listado en iPhone», crea el proyecto en IndexedDB. El guardado se confirma solo si la transacción termina correctamente.
 
-El diseño principal, el buscador manual, el filtro, los listados y las marcas persistentes conservan su estructura de la versión 11. El flujo anterior con Atajos permanece en el código como alternativa técnica, pero el botón principal ya no lo abre.
+Las imágenes no se envían a Gemini ni a otro servicio OCR y las fotos del escáner no se guardan en el carrete. La primera descarga del motor requiere Internet. Los listados creados desde una foto conservan una copia comprimida en el almacenamiento local de la aplicación para mostrar la posición de la referencia.
 
-Esta versión está preparada para revisión local. La página de prueba aislada se validó por el usuario en iPhone, incluso con letra manuscrita. La integración completa aún requiere una prueba con etiquetas reales y un listado activo en el iPhone antes de sustituir la versión publicada.
+Se mantiene la interfaz VAG Ref Inspector, el buscador manual, el filtro y la persistencia de marcas. La precisión de filas y descripciones extraídas de fotografías depende de la calidad y disposición de la tabla; por eso se ofrece una revisión antes del guardado.
