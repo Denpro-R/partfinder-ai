@@ -124,8 +124,8 @@
 
         <!-- ZONA DE ESCANEO Y BÚSQUEDA -->
         <section class="space-y-3">
-            <!-- Botón principal de lectura con Atajos de iOS -->
-            <button type="button" onclick="startShortcutScan()" class="block w-full text-left cursor-pointer group">
+            <!-- Botón principal de lectura local en directo -->
+            <button type="button" onclick="startLiveScan()" class="block w-full text-left cursor-pointer group">
                 <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-600 via-blue-700 to-indigo-800 p-5 shadow-xl shadow-blue-900/30 border border-sky-400/30 active:scale-[0.98] transition-all">
                     <div class="flex items-center justify-between">
                         <div class="space-y-1">
@@ -338,6 +338,25 @@
                 </div>
             </div>
 
+        </div>
+    </div>
+
+    <!-- CÁMARA OCR LOCAL: LA FOTO NO SE GUARDA NI SE SUBE -->
+    <div id="liveScanModal" class="hidden fixed inset-0 z-[60] bg-slate-950/95 flex flex-col p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div class="flex items-center justify-between mb-3">
+            <p class="font-bold text-white">Escanear pieza</p>
+            <button type="button" onclick="closeLiveScan()" class="text-slate-300 p-2" aria-label="Cerrar escáner"><i data-lucide="x" class="w-6 h-6"></i></button>
+        </div>
+        <div class="flex-1 min-h-0 flex items-center justify-center overflow-hidden rounded-xl bg-black relative">
+            <video id="liveScanVideo" autoplay muted playsinline class="w-full h-full object-contain"></video>
+            <div class="absolute inset-x-7 top-1/2 border-t border-[#ccff00]/70 pointer-events-none"></div>
+        </div>
+        <canvas id="liveScanCanvas" class="hidden"></canvas>
+        <div class="pt-3 space-y-3">
+            <p id="liveScanStatus" role="status" class="text-sm text-slate-200">Abriendo cámara…</p>
+            <p id="liveScanDetail" class="text-xs text-slate-400"></p>
+            <div id="liveScanChoices" class="hidden space-y-2"></div>
+            <button type="button" id="liveScanRetry" onclick="retryLiveScan()" class="hidden w-full rounded-xl bg-sky-600 py-3 text-white font-bold">Volver a escanear</button>
         </div>
     </div>
 
@@ -657,6 +676,190 @@
 
         // --- PUENTE CON EL OCR NATIVO DE ATAJOS EN IOS ---
         const SHORTCUT_NAME = 'PartFinder OCR';
+
+        // --- LECTURA LOCAL CONTINUA CON LITERT OCR ---
+        let liveStream = null;
+        let liveReaderPromise = null;
+        let liveScanRunning = false;
+        let liveScanSession = 0;
+        let liveLastExact = '';
+        let liveExactCount = 0;
+        let liveUnmatchedCount = 0;
+
+        function parseLiveReferences(text) {
+            const references = [];
+            for (const line of String(text || '').toUpperCase().split(/\r?\n/)) {
+                const found = line.match(/\b[0-9][A-Z0-9]{2}\s*[0-9]{3}\s*[0-9]{3}(?:\s*[A-Z]{1,2})?\b/g) || [];
+                for (const value of found) {
+                    const ref = normalizeRef(value);
+                    if (ref.length >= 9 && ref.length <= 11) references.push(ref);
+                }
+            }
+            return [...new Set(references)];
+        }
+
+        function liveStatus(message, detail = '') {
+            document.getElementById('liveScanStatus').textContent = message;
+            document.getElementById('liveScanDetail').textContent = detail;
+        }
+
+        async function getLiveReader() {
+            if (!liveReaderPromise) {
+                liveReaderPromise = import('https://cdn.jsdelivr.net/npm/litert-ocr@0.2.2/+esm')
+                    .then(({ createWorker }) => createWorker('eng', 1, {
+                        backend: 'wasm', recognizer: 'wasm', prefetch: false,
+                        logger: event => {
+                            if (!liveScanRunning) return;
+                            if (event.status === 'loading model') liveStatus(`Descargando lector: ${Math.round(event.progress * 100)} %`);
+                            if (event.status === 'initializing model') liveStatus('Preparando lector local…');
+                        }
+                    }))
+                    .catch(error => { liveReaderPromise = null; throw error; });
+            }
+            return liveReaderPromise;
+        }
+
+        function stopLiveCamera() {
+            liveScanRunning = false;
+            liveScanSession++;
+            liveStream?.getTracks().forEach(track => track.stop());
+            liveStream = null;
+            document.getElementById('liveScanVideo').srcObject = null;
+        }
+
+        function closeLiveScan() {
+            stopLiveCamera();
+            document.getElementById('liveScanModal').classList.add('hidden');
+        }
+
+        function useLiveReference(ref) {
+            closeLiveScan();
+            const input = document.getElementById('manualSearchInput');
+            input.value = ref;
+            handleManualSearchInput(ref);
+            executeSearch(ref, 'ocr');
+            document.getElementById('resultSection').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+
+        function showLiveChoices(refs, detail) {
+            stopLiveCamera();
+            const project = projects.find(p => p.id === activeProjectId);
+            const choices = document.getElementById('liveScanChoices');
+            choices.replaceChildren();
+            const ordered = refs.map(ref => ({
+                ref,
+                exact: !!project?.items?.some(item => item.normRef === ref)
+            })).sort((a, b) => Number(b.exact) - Number(a.exact));
+            for (const candidate of ordered) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'w-full rounded-xl bg-slate-800 border border-slate-700 px-4 py-3 text-left text-white font-mono font-bold';
+                button.textContent = `${candidate.ref} ${candidate.exact ? '· En listado' : '· Revisar'}`;
+                button.addEventListener('click', () => useLiveReference(candidate.ref));
+                choices.appendChild(button);
+            }
+            choices.classList.remove('hidden');
+            document.getElementById('liveScanRetry').classList.remove('hidden');
+            liveStatus(refs.length > 1 ? 'Se han leído varias referencias. Elige la correcta.' : 'Comprueba la lectura antes de buscar.', detail);
+        }
+
+        async function liveScanLoop(session) {
+            let reader;
+            try {
+                liveStatus('Preparando lector local…');
+                reader = await getLiveReader();
+            } catch (error) {
+                if (session !== liveScanSession) return;
+                stopLiveCamera();
+                liveStatus('No se pudo iniciar el lector.', error.message);
+                document.getElementById('liveScanRetry').classList.remove('hidden');
+                return;
+            }
+            while (liveScanRunning && session === liveScanSession) {
+                const video = document.getElementById('liveScanVideo');
+                if (video.readyState >= 2 && video.videoWidth) {
+                    const canvas = document.getElementById('liveScanCanvas');
+                    const scale = Math.min(1, 1280 / video.videoWidth);
+                    const width = Math.round(video.videoWidth * scale);
+                    const height = Math.round(video.videoHeight * scale);
+                    if (canvas.width !== width) canvas.width = width;
+                    if (canvas.height !== height) canvas.height = height;
+                    canvas.getContext('2d', { willReadFrequently: true }).drawImage(video, 0, 0, width, height);
+                    try {
+                        const started = performance.now();
+                        const { data } = await reader.recognize(canvas);
+                        if (!liveScanRunning || session !== liveScanSession) return;
+                        const elapsed = Math.round(performance.now() - started);
+                        const refs = parseLiveReferences(data.text);
+                        const project = projects.find(p => p.id === activeProjectId);
+                        const exact = refs.filter(ref => project?.items?.some(item => item.normRef === ref));
+                        const detail = `${elapsed} ms por lectura · ${refs.length ? refs.join(' · ') : 'Sin referencia'}`;
+                        if (refs.length > 1) { showLiveChoices(refs, detail); return; }
+                        if (refs.length === 1 && exact.length === 1) {
+                            liveExactCount = liveLastExact === exact[0] ? liveExactCount + 1 : 1;
+                            liveLastExact = exact[0];
+                            liveUnmatchedCount = 0;
+                            if (liveExactCount >= 2) { useLiveReference(exact[0]); return; }
+                            liveStatus('Referencia encontrada. Confirmando lectura…', detail);
+                        } else if (refs.length === 1) {
+                            liveLastExact = '';
+                            liveExactCount = 0;
+                            liveUnmatchedCount++;
+                            if (liveUnmatchedCount >= 3) { showLiveChoices(refs, detail); return; }
+                            liveStatus('Referencia leída. Buscando mejor encuadre…', detail);
+                        } else {
+                            liveLastExact = '';
+                            liveExactCount = 0;
+                            liveUnmatchedCount = 0;
+                            liveStatus('Enfoca la referencia de la pieza…', detail);
+                        }
+                    } catch (error) {
+                        if (session !== liveScanSession) return;
+                        stopLiveCamera();
+                        liveStatus('Error al analizar la imagen.', error.message);
+                        document.getElementById('liveScanRetry').classList.remove('hidden');
+                        return;
+                    }
+                }
+                await new Promise(resolve => setTimeout(resolve, 350));
+            }
+        }
+
+        async function startLiveScan() {
+            closeLiveScan();
+            const modal = document.getElementById('liveScanModal');
+            modal.classList.remove('hidden');
+            document.getElementById('liveScanChoices').classList.add('hidden');
+            document.getElementById('liveScanRetry').classList.add('hidden');
+            liveLastExact = '';
+            liveExactCount = 0;
+            liveUnmatchedCount = 0;
+            liveStatus('Abriendo cámara…');
+            const session = ++liveScanSession;
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
+                });
+                if (session !== liveScanSession) { stream.getTracks().forEach(track => track.stop()); return; }
+                liveStream = stream;
+                const video = document.getElementById('liveScanVideo');
+                video.srcObject = stream;
+                await video.play();
+                if (session !== liveScanSession) return;
+                liveScanRunning = true;
+                liveScanLoop(session);
+            } catch (error) {
+                if (session !== liveScanSession) return;
+                stopLiveCamera();
+                liveStatus('No se pudo abrir la cámara.', error.message);
+                document.getElementById('liveScanRetry').classList.remove('hidden');
+            }
+        }
+
+        function retryLiveScan() { startLiveScan(); }
+        document.addEventListener('visibilitychange', () => { if (document.hidden) closeLiveScan(); });
+        window.addEventListener('pagehide', closeLiveScan);
 
         function startShortcutScan() {
             const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
