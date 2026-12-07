@@ -1,9 +1,9 @@
-# PartFinder AI · VAG Ref Inspector · v13
+# PartFinder AI · VAG Ref Inspector · v16
 
-El botón «Escanear Pieza» usa OCR local LiteRT con cámara en directo. Cuando detecta una o varias referencias exactas del listado activo, marca todas las filas correspondientes sin pedir confirmación. Las referencias que no coinciden exactamente siguen requiriendo revisión.
+El escáner usa OCR local LiteRT con cámara en directo. Marca automáticamente las referencias encontradas en el listado activo, incluidas varias referencias en una misma lectura. Una confusión OCR entre O/0 o B/8 se acepta cuando corresponde a un único código del listado; las lecturas con otros cambios siguen requiriendo revisión.
 
-«Nuevo Listado» admite Excel/CSV y fotos. Una foto de listado se lee con el mismo OCR local, presenta las filas detectadas para corregirlas o quitarlas y, al pulsar «Guardar Listado en iPhone», crea el proyecto en IndexedDB. El guardado se confirma solo si la transacción termina correctamente.
+«Nuevo Listado» admite Excel/CSV y fotos. Una foto de listado se lee localmente, presenta las filas detectadas para corregirlas o quitarlas y crea el proyecto en IndexedDB después de pulsar «Guardar Listado en iPhone». El guardado se confirma solo si la transacción termina correctamente.
+
+La cabecera muestra el logo SEAT/CUPRA mucho más grande. En vertical, el título queda centrado debajo del logo para darle espacio; al girar el iPhone, la app aprovecha el ancho de la pantalla. En móviles apaisados anchos, el escáner y el listado aparecen en dos columnas. Los demás elementos de la interfaz VAG Ref Inspector conservan su estructura.
 
 Las imágenes no se envían a Gemini ni a otro servicio OCR y las fotos del escáner no se guardan en el carrete. La primera descarga del motor requiere Internet. Los listados creados desde una foto conservan una copia comprimida en el almacenamiento local de la aplicación para mostrar la posición de la referencia.
-
-Se mantiene la interfaz VAG Ref Inspector, el buscador manual, el filtro y la persistencia de marcas. La precisión de filas y descripciones extraídas de fotografías depende de la calidad y disposición de la tabla; por eso se ofrece una revisión antes del guardado.
