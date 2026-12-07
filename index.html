@@ -77,6 +77,14 @@
         .header-brand { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
         .header-add-button { height: 40px; justify-content: center; padding: 0 7px; }
         .header-add-label-full { display: none; }
+        #catalogCounterBadge { flex: none; min-width: 106px; line-height: 1.25; }
+        #catalogCounterBadge > span { white-space: nowrap; }
+        #liveScanModal, #shortcutScanModal, #photoScanModal { z-index: 60; }
+        #toastNotification { z-index: 70; }
+        #liveScanModal { height: 100vh; height: 100dvh; overflow: hidden; }
+        #liveScanViewport { min-height: 0; }
+        #liveScanVideo { display: block; width: 100%; height: 100%; object-fit: contain; }
+        #liveScanControls { flex: none; max-height: 35dvh; overflow-y: auto; }
         @media (min-width: 470px) {
             .header-add-button { width: auto; height: auto; padding: 6px 12px; }
             .header-add-label-short { display: none; }
@@ -392,12 +400,12 @@
             <p class="font-bold text-white">Escanear pieza</p>
             <button type="button" onclick="closeLiveScan()" class="text-slate-300 p-2" aria-label="Cerrar escáner"><i data-lucide="x" class="w-6 h-6"></i></button>
         </div>
-        <div class="flex-1 min-h-0 flex items-center justify-center overflow-hidden rounded-xl bg-black relative">
+        <div id="liveScanViewport" class="flex-1 min-h-0 flex items-center justify-center overflow-hidden rounded-xl bg-black relative">
             <video id="liveScanVideo" autoplay muted playsinline class="w-full h-full object-contain"></video>
             <div class="absolute inset-x-7 top-1/2 border-t border-[#ccff00]/70 pointer-events-none"></div>
         </div>
         <canvas id="liveScanCanvas" class="hidden"></canvas>
-        <div class="pt-3 space-y-3">
+        <div id="liveScanControls" class="pt-3 space-y-3">
             <p id="liveScanStatus" role="status" class="text-sm text-slate-200">Abriendo cámara…</p>
             <p id="liveScanDetail" class="text-xs text-slate-400"></p>
             <div id="liveScanChoices" class="hidden space-y-2"></div>
@@ -1120,7 +1128,7 @@
                             <p class="text-[11px] uppercase tracking-wider text-emerald-300/80 font-semibold">Referencia en listado</p>
                             <p class="text-2xl font-mono font-extrabold text-white tracking-tight mt-0.5 select-all">${result.item.ref}</p>
                             ${isFuzzy ? `<p class="text-xs text-amber-300 mt-1">Leído en pieza: <span class="font-mono font-bold">${result.searchedRef}</span></p>` : ''}
-                            ${result.interpreted ? `<p class="text-xs text-emerald-300 mt-1">Leído: <span class="font-mono font-bold">${normalizeRef(result.searchedRef)}</span> · O/0 o B/8 interpretado</p>` : ''}
+                            ${result.interpreted ? `<p class="text-xs text-emerald-300 mt-1">Leído: <span class="font-mono font-bold">${normalizeRef(result.searchedRef)}</span></p>` : ''}
                         </div>
 
                         <div class="bg-slate-950/70 rounded-xl p-3 border border-emerald-500/30">
