@@ -73,15 +73,34 @@
             box-shadow: 0 0 12px #38bdf8;
             animation: scanline 1.8s infinite linear;
         }
+        .header-logo { width: 64px; height: 44px; object-fit: contain; flex: none; }
+        .header-brand { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+        .header-add-button { height: 40px; justify-content: center; padding: 0 7px; }
+        .header-add-label-full { display: none; }
+        @media (min-width: 470px) {
+            .header-add-button { width: auto; height: auto; padding: 6px 12px; }
+            .header-add-label-short { display: none; }
+            .header-add-label-full { display: inline; }
+        }
+        @media (max-width: 360px) {
+            .header-logo { width: 50px; }
+            .header-brand { gap: 5px; }
+            .header-brand .brand-icon { width: 34px; height: 34px; }
+            .header-brand h1 { font-size: 16px; }
+            .header-brand p { font-size: 9px; }
+            .header-add-label-short { display: none; }
+            .header-add-button { width: 40px; padding: 0; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col max-w-lg mx-auto bg-slate-950 border-x border-slate-800/60 shadow-2xl relative">
 
     <!-- ==================== HEADER FIJO ==================== -->
     <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 px-4 pt-3 pb-3">
-        <div class="flex items-center justify-between mb-2.5">
-            <div class="flex items-center gap-2">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20">
+        <div class="relative flex items-center justify-between min-h-12 mb-2.5">
+            <img src="./assets/seat-cupra-metal.png" alt="SEAT y CUPRA" class="header-logo">
+            <div class="header-brand flex items-center gap-2">
+                <div class="brand-icon w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/20">
                     <i data-lucide="cpu" class="w-6 h-6 text-white"></i>
                 </div>
                 <div>
@@ -90,9 +109,10 @@
                 </div>
             </div>
 
-            <button type="button" onclick="openUploadModal()" class="flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 text-sky-400 border border-sky-500/30 px-3 py-1.5 rounded-xl text-xs font-bold transition-all">
+            <button type="button" onclick="openUploadModal()" aria-label="Nuevo Listado" class="header-add-button flex items-center gap-1.5 bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 text-sky-400 border border-sky-500/30 rounded-xl text-xs font-bold transition-all">
                 <i data-lucide="plus" class="w-4 h-4"></i>
-                <span>Nuevo Listado</span>
+                <span class="header-add-label-short">Nuevo</span>
+                <span class="header-add-label-full">Nuevo Listado</span>
             </button>
         </div>
 
@@ -538,6 +558,21 @@
                 .replace(/B/g, "8");
         }
 
+        // Acepta una confusión 0/O u 8/B solo si señala un único código del listado.
+        // Varias filas con el mismo código son válidas; dos códigos distintos no lo son.
+        function getOcrMatchingIndexes(ref, project) {
+            if (!project?.items) return [];
+            const normalized = normalizeRef(ref);
+            const exact = project.items.flatMap((item, index) =>
+                item.normRef === normalized ? [index] : []);
+            if (exact.length) return exact;
+            const canonical = canonicalizeOcrSwaps(normalized);
+            const equivalent = project.items.flatMap((item, index) =>
+                canonicalizeOcrSwaps(item.normRef) === canonical ? [index] : []);
+            return new Set(equivalent.map(index => project.items[index].normRef)).size === 1
+                ? equivalent : [];
+        }
+
         function levenshteinDistance(a, b) {
             if (a.length === 0) return b.length;
             if (b.length === 0) return a.length;
@@ -575,7 +610,20 @@
                 };
             }
 
-            // 2. Coincidencia exacta tras normalizar swaps OCR comunes (0/O y 8/B)
+            // 2. Equivalencia OCR inequívoca: el lector puede confundir O/0 y B/8.
+            const ocrIndexes = getOcrMatchingIndexes(normQuery, project);
+            if (ocrIndexes.length) {
+                const index = ocrIndexes[0];
+                return {
+                    status: "exact",
+                    item: project.items[index],
+                    index,
+                    searchedRef: queryRef,
+                    interpreted: true
+                };
+            }
+
+            // 3. Equivalencia ambigua: requiere confirmación.
             const canonQuery = canonicalizeOcrSwaps(normQuery);
             const swapExactIndex = project.items.findIndex(item => canonicalizeOcrSwaps(item.normRef) === canonQuery);
             if (swapExactIndex !== -1) {
@@ -587,7 +635,7 @@
                 };
             }
 
-            // 3. Coincidencia parcial: siempre requiere confirmación
+            // 4. Coincidencia parcial: siempre requiere confirmación
             const partialIndex = project.items.findIndex(item => item.normRef.includes(normQuery));
             if (partialIndex !== -1 && normQuery.length >= 6) {
                 return {
@@ -598,7 +646,7 @@
                 };
             }
 
-            // 4. Búsqueda difusa sobre cadena canónica OCR
+            // 5. Búsqueda difusa sobre cadena canónica OCR
             let bestMatch = null;
             let minDistance = 2;
             let ambiguous = false;
@@ -751,11 +799,11 @@
 
         function useLiveReferences(refs) {
             const project = projects.find(p => p.id === activeProjectId);
-            const exactRefs = new Set(refs.map(normalizeRef));
-            const matches = project?.items?.map((item, index) => ({ item, index }))
-                .filter(({ item }) => exactRefs.has(item.normRef)) || [];
+            const indexes = [...new Set(refs.flatMap(ref => getOcrMatchingIndexes(ref, project)))];
+            const matches = indexes.map(index => ({ item: project.items[index], index }));
             if (!matches.length) return;
-            useLiveReference(matches[0].item.ref);
+            const firstRead = refs.find(ref => getOcrMatchingIndexes(ref, project).includes(matches[0].index));
+            useLiveReference(firstRead || matches[0].item.ref);
             if (!Array.isArray(project.markedItems)) project.markedItems = [];
             for (const { item, index } of matches.slice(1)) {
                 if (!project.markedItems.includes(index)) project.markedItems.push(index);
@@ -778,7 +826,7 @@
             choices.replaceChildren();
             const ordered = refs.map(ref => ({
                 ref,
-                exact: !!project?.items?.some(item => item.normRef === ref)
+                exact: getOcrMatchingIndexes(ref, project).length > 0
             })).sort((a, b) => Number(b.exact) - Number(a.exact));
             for (const candidate of ordered) {
                 const button = document.createElement('button');
@@ -822,7 +870,7 @@
                         const elapsed = Math.round(performance.now() - started);
                         const refs = parseLiveReferences(data.text);
                         const project = projects.find(p => p.id === activeProjectId);
-                        const exact = refs.filter(ref => project?.items?.some(item => item.normRef === ref));
+                        const exact = refs.filter(ref => getOcrMatchingIndexes(ref, project).length > 0);
                         const detail = `${elapsed} ms por lectura · ${refs.length ? refs.join(' · ') : 'Sin referencia'}`;
                         if (exact.length) { useLiveReferences(exact); return; }
                         if (refs.length > 1) { showLiveChoices(refs, detail); return; }
@@ -1045,6 +1093,7 @@
                             <p class="text-[11px] uppercase tracking-wider text-emerald-300/80 font-semibold">Referencia en listado</p>
                             <p class="text-2xl font-mono font-extrabold text-white tracking-tight mt-0.5 select-all">${result.item.ref}</p>
                             ${isFuzzy ? `<p class="text-xs text-amber-300 mt-1">Leído en pieza: <span class="font-mono font-bold">${result.searchedRef}</span></p>` : ''}
+                            ${result.interpreted ? `<p class="text-xs text-emerald-300 mt-1">Leído: <span class="font-mono font-bold">${normalizeRef(result.searchedRef)}</span> · O/0 o B/8 interpretado</p>` : ''}
                         </div>
 
                         <div class="bg-slate-950/70 rounded-xl p-3 border border-emerald-500/30">
