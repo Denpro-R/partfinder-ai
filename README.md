@@ -1,4 +1,8 @@
-# PartFinder AI · VAG Ref Inspector · v20
+# PartFinder AI · VAG Ref Inspector · v21
+
+## Corrección de NombreCOPS
+
+El importador de fotos reconoce el identificador de 15 caracteres en cuatro bloques `XX X XXXXXXXXXXX X`, incluso si el OCR junta todos los caracteres. En la vista previa se muestra en un campo editable. La corrección escrita por el usuario tiene prioridad sobre la lectura automática. Si el campo no tiene ese formato, la app detiene el guardado y pide revisarlo. El nombre se muestra en el selector con el total de piezas una sola vez.
 
 ## Foto de un listado tabulado
 
