@@ -1,4 +1,10 @@
-# PartFinder AI · VAG Ref Inspector · v19
+# PartFinder AI · VAG Ref Inspector · v20
+
+## Foto de un listado tabulado
+
+Si la foto muestra las columnas `NombreCOPS`, `Número de pieza_12`, `Denom. pieza` y `Combinación PrNr`, el OCR usa la posición de las palabras para separar los campos. La descripción se obtiene solo de `Denom. pieza`; el nombre del vehículo se toma del valor repetido bajo `NombreCOPS`. Si algún encabezado no se lee, se infiere la posición de la descripción a partir de las referencias y la columna de códigos PrNr. La vista previa permite corregir cualquier lectura antes de guardar. La selección de proyectos muestra el número de piezas una sola vez.
+
+Los proyectos de foto guardados con versiones anteriores conservan sus datos. Para aplicar esta corrección a una foto ya importada, hay que volver a importarla.
 
 ## Excel de comisionado
 
