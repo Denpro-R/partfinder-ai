@@ -82,8 +82,11 @@
         #liveScanModal, #shortcutScanModal, #photoScanModal { z-index: 60; }
         #toastNotification { z-index: 70; }
         #liveScanModal { height: 100vh; height: 100dvh; overflow: hidden; }
-        #liveScanViewport { min-height: 0; }
+        #liveScanViewport { min-height: 0; touch-action: none; }
         #liveScanVideo { display: block; width: 100%; height: 100%; object-fit: contain; }
+        #liveZoomBar { flex: none; }
+        #liveZoomRange { flex: 1; min-width: 0; accent-color: #ccff00; }
+        #vehicleScopeButton { min-height: 44px; background: rgba(14, 165, 233, .12); color: #7dd3fc; }
         #liveScanControls { flex: none; max-height: 35dvh; overflow-y: auto; }
         @media (min-width: 470px) {
             .header-add-button { width: auto; height: auto; padding: 6px 12px; }
@@ -256,6 +259,11 @@
                 </span>
             </div>
 
+            <button type="button" id="vehicleScopeButton" onclick="toggleVehicleScope()" aria-pressed="false"
+                    class="hidden w-full rounded-xl border border-sky-500/30 px-3 py-2 text-xs font-bold text-left">
+                Vehículo completo
+            </button>
+
             <!-- Filtro en tiempo real -->
             <div class="relative">
                 <i data-lucide="filter" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -405,6 +413,11 @@
             <div class="absolute inset-x-7 top-1/2 border-t border-[#ccff00]/70 pointer-events-none"></div>
         </div>
         <canvas id="liveScanCanvas" class="hidden"></canvas>
+        <div id="liveZoomBar" class="flex items-center gap-3 pt-3 text-xs text-slate-300">
+            <span id="liveZoomModeLabel">Zoom imagen</span>
+            <input id="liveZoomRange" type="range" min="1" max="3" step="0.1" value="1" disabled oninput="setLiveZoom(Number(this.value))" aria-label="Ampliar cámara">
+            <span id="liveZoomValue" class="font-mono text-[#ccff00]">1×</span>
+        </div>
         <div id="liveScanControls" class="pt-3 space-y-3">
             <p id="liveScanStatus" role="status" class="text-sm text-slate-200">Abriendo cámara…</p>
             <p id="liveScanDetail" class="text-xs text-slate-400"></p>
@@ -488,8 +501,13 @@
         let scanHistory = [];
         let tempExcelWorkbook = null;
         let tempExcelRows = [];
+        let tempExcelCopsCol = -1;
+        let tempExcelHasHeader = false;
+        let tempExcelHiddenRows = new Set();
+        let fullVehicleMode = false;
         let highlightedItemIndex = null;
         let catalogFilterText = "";
+        let catalogRenderLimit = 120;
         let pendingPhotoRows = [];
         let pendingPhotoImageUrl = null;
 
@@ -584,17 +602,30 @@
                 .replace(/B/g, "8");
         }
 
+        function isItemInScope(project, index) {
+            return fullVehicleMode || project.items[index]?.sourceVisible !== false;
+        }
+
+        function scopedItemCount(project, full = fullVehicleMode) {
+            if (!project?.items) return 0;
+            return full ? project.items.length : project.items.filter(item => item.sourceVisible !== false).length;
+        }
+
+        function selectPendingIndex(indexes, project) {
+            return indexes.find(index => !project.markedItems?.includes(index)) ?? indexes[0];
+        }
+
         // Acepta una confusión 0/O u 8/B solo si señala un único código del listado.
         // Varias filas con el mismo código son válidas; dos códigos distintos no lo son.
         function getOcrMatchingIndexes(ref, project) {
             if (!project?.items) return [];
             const normalized = normalizeRef(ref);
             const exact = project.items.flatMap((item, index) =>
-                item.normRef === normalized ? [index] : []);
+                isItemInScope(project, index) && item.normRef === normalized ? [index] : []);
             if (exact.length) return exact;
             const canonical = canonicalizeOcrSwaps(normalized);
             const equivalent = project.items.flatMap((item, index) =>
-                canonicalizeOcrSwaps(item.normRef) === canonical ? [index] : []);
+                isItemInScope(project, index) && canonicalizeOcrSwaps(item.normRef) === canonical ? [index] : []);
             return new Set(equivalent.map(index => project.items[index].normRef)).size === 1
                 ? equivalent : [];
         }
@@ -626,7 +657,8 @@
             if (normQuery.length < 4) return null;
 
             // 1. Coincidencia exacta normalizada (sin espacios, guiones ni puntos)
-            const exactIndex = project.items.findIndex(item => item.normRef === normQuery);
+            const exactIndexes = project.items.flatMap((item, index) => isItemInScope(project, index) && item.normRef === normQuery ? [index] : []);
+            const exactIndex = exactIndexes.length ? selectPendingIndex(exactIndexes, project) : -1;
             if (exactIndex !== -1) {
                 return {
                     status: "exact",
@@ -639,7 +671,7 @@
             // 2. Equivalencia OCR inequívoca: el lector puede confundir O/0 y B/8.
             const ocrIndexes = getOcrMatchingIndexes(normQuery, project);
             if (ocrIndexes.length) {
-                const index = ocrIndexes[0];
+                const index = selectPendingIndex(ocrIndexes, project);
                 return {
                     status: "exact",
                     item: project.items[index],
@@ -649,9 +681,13 @@
                 };
             }
 
+            if (!fullVehicleMode && project.hasSourceFilter && project.items.some(item => item.sourceVisible === false && item.normRef === normQuery)) {
+                return { status: 'not_found', searchedRef: queryRef, inFullVehicle: true };
+            }
+
             // 3. Equivalencia ambigua: requiere confirmación.
             const canonQuery = canonicalizeOcrSwaps(normQuery);
-            const swapExactIndex = project.items.findIndex(item => canonicalizeOcrSwaps(item.normRef) === canonQuery);
+            const swapExactIndex = project.items.findIndex((item, index) => isItemInScope(project, index) && canonicalizeOcrSwaps(item.normRef) === canonQuery);
             if (swapExactIndex !== -1) {
                 return {
                     status: "fuzzy",
@@ -662,7 +698,7 @@
             }
 
             // 4. Coincidencia parcial: siempre requiere confirmación
-            const partialIndex = project.items.findIndex(item => item.normRef.includes(normQuery));
+            const partialIndex = project.items.findIndex((item, index) => isItemInScope(project, index) && item.normRef.includes(normQuery));
             if (partialIndex !== -1 && normQuery.length >= 6) {
                 return {
                     status: "fuzzy",
@@ -678,6 +714,7 @@
             let ambiguous = false;
 
             for (let i = 0; i < project.items.length; i++) {
+                if (!isItemInScope(project, i)) continue;
                 const candidateCanon = canonicalizeOcrSwaps(project.items[i].normRef);
                 if (Math.abs(candidateCanon.length - canonQuery.length) <= 2) {
                     const dist = levenshteinDistance(canonQuery, candidateCanon);
@@ -713,7 +750,7 @@
             projects.forEach(p => {
                 const opt = document.createElement("option");
                 opt.value = p.id;
-                opt.textContent = `${p.name} (${p.items.length.toLocaleString()} pzs)`;
+                opt.textContent = `${p.name} (${scopedItemCount(p, p.id === activeProjectId && fullVehicleMode).toLocaleString()} pzs)`;
                 if (p.id === activeProjectId) opt.selected = true;
                 select.appendChild(opt);
             });
@@ -721,9 +758,11 @@
 
         function switchProject(id) {
             activeProjectId = id;
+            fullVehicleMode = false;
             localStorage.setItem("partfinder_active_id", id);
             highlightedItemIndex = null;
             catalogFilterText = "";
+            catalogRenderLimit = 120;
 
             const filterInput = document.getElementById("catalogFilterInput");
             if (filterInput) filterInput.value = "";
@@ -733,15 +772,41 @@
             const project = projects.find(p => p.id === id);
             if (!project) return;
 
-            document.getElementById("projectStats").innerHTML = `
-                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                <span><strong>${project.items.length.toLocaleString()}</strong> piezas cargadas</span>
-            `;
             document.getElementById("projectTypeBadge").textContent = project.type === "photo" ? "FOTO PAPEL" : "EXCEL";
 
             document.getElementById("resultSection").classList.add("hidden");
             document.getElementById("photoHighlightContainer").classList.add("hidden");
+            refreshProjectScope(project);
+        }
+
+        function refreshProjectScope(project) {
+            const count = scopedItemCount(project);
+            document.getElementById('projectStats').innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <span><strong>${count.toLocaleString()}</strong> ${project.hasSourceFilter && !fullVehicleMode ? 'piezas filtradas' : 'piezas cargadas'}</span>
+            `;
+            const button = document.getElementById('vehicleScopeButton');
+            button.classList.toggle('hidden', !project.hasSourceFilter);
+            button.textContent = fullVehicleMode
+                ? `Volver a filtradas · ${scopedItemCount(project, false).toLocaleString()} piezas`
+                : `Vehículo completo · ${project.items.length.toLocaleString()} piezas`;
+            button.setAttribute('aria-pressed', String(fullVehicleMode));
+            renderProjectSelector();
             renderFullCatalogTable(false);
+        }
+
+        function toggleVehicleScope() {
+            const project = projects.find(p => p.id === activeProjectId);
+            if (!project?.hasSourceFilter) return;
+            fullVehicleMode = !fullVehicleMode;
+            catalogFilterText = '';
+            catalogRenderLimit = 120;
+            highlightedItemIndex = null;
+            document.getElementById('catalogFilterInput').value = '';
+            document.getElementById('clearCatalogFilterBtn').classList.add('hidden');
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('photoHighlightContainer').classList.add('hidden');
+            refreshProjectScope(project);
         }
 
         async function deleteCurrentProject() {
@@ -767,10 +832,117 @@
         let liveScanRunning = false;
         let liveScanSession = 0;
         let liveUnmatchedCount = 0;
+        let liveZoomMode = 'digital';
+        let liveZoomValue = 1;
+        let liveZoomMin = 1;
+        let liveZoomMax = 3;
+        let liveZoomTrack = null;
+        let liveZoomTimer = null;
+        let livePinchStartDistance = 0;
+        let livePinchStartZoom = 1;
+        const scanReferenceCache = new WeakMap();
 
-        function parseLiveReferences(text) {
+        function updateLiveZoomDisplay() {
+            const range = document.getElementById('liveZoomRange');
+            range.min = liveZoomMin;
+            range.max = liveZoomMax;
+            range.value = liveZoomValue;
+            document.getElementById('liveZoomValue').textContent = `${liveZoomValue.toFixed(1)}×`;
+            document.getElementById('liveZoomModeLabel').textContent = liveZoomMode === 'camera' ? 'Zoom cámara' : 'Zoom imagen';
+            document.getElementById('liveScanVideo').style.transform = liveZoomMode === 'digital' ? `scale(${liveZoomValue})` : '';
+        }
+
+        function setLiveZoom(requested) {
+            if (!Number.isFinite(requested)) return;
+            liveZoomValue = Math.min(liveZoomMax, Math.max(liveZoomMin, requested));
+            updateLiveZoomDisplay();
+            if (liveZoomMode !== 'camera' || !liveZoomTrack) return;
+            clearTimeout(liveZoomTimer);
+            const track = liveZoomTrack;
+            const value = liveZoomValue;
+            liveZoomTimer = setTimeout(() => {
+                track.applyConstraints({ advanced: [{ zoom: value }] }).catch(() => {
+                    if (track !== liveZoomTrack) return;
+                    liveZoomMode = 'digital';
+                    liveZoomMin = 1;
+                    liveZoomMax = 3;
+                    liveZoomValue = Math.min(liveZoomMax, Math.max(liveZoomMin, value));
+                    updateLiveZoomDisplay();
+                });
+            }, 80);
+        }
+
+        function configureLiveZoom(stream) {
+            liveZoomTrack = stream.getVideoTracks?.()[0] || null;
+            let capabilities;
+            try { capabilities = liveZoomTrack?.getCapabilities?.().zoom; } catch (_) {}
+            if (capabilities && Number.isFinite(capabilities.min) && Number.isFinite(capabilities.max) && capabilities.max > Math.max(1, capabilities.min) && Math.min(5, capabilities.max) > Math.max(1, capabilities.min)) {
+                liveZoomMode = 'camera';
+                liveZoomMin = Math.max(1, capabilities.min);
+                liveZoomMax = Math.min(5, capabilities.max);
+                const current = liveZoomTrack.getSettings?.().zoom;
+                liveZoomValue = Math.min(liveZoomMax, Math.max(liveZoomMin, Number.isFinite(current) ? current : liveZoomMin));
+            } else {
+                liveZoomMode = 'digital';
+                liveZoomMin = 1;
+                liveZoomMax = 3;
+                liveZoomValue = 1;
+            }
+            document.getElementById('liveZoomRange').disabled = false;
+            updateLiveZoomDisplay();
+        }
+
+        const liveScanViewport = document.getElementById('liveScanViewport');
+        const touchDistance = touches => Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY);
+        liveScanViewport.addEventListener('touchstart', event => {
+            if (event.touches.length !== 2) return;
+            livePinchStartDistance = touchDistance(event.touches);
+            livePinchStartZoom = liveZoomValue;
+            event.preventDefault();
+        }, { passive: false });
+        liveScanViewport.addEventListener('touchmove', event => {
+            if (event.touches.length !== 2 || !livePinchStartDistance || !liveStream) return;
+            setLiveZoom(livePinchStartZoom * touchDistance(event.touches) / livePinchStartDistance);
+            event.preventDefault();
+        }, { passive: false });
+        liveScanViewport.addEventListener('touchend', event => {
+            if (event.touches.length < 2) livePinchStartDistance = 0;
+        });
+
+        function parseLiveReferences(text, project = null) {
             const references = [];
-            for (const line of String(text || '').toUpperCase().split(/\r?\n/)) {
+            const lines = String(text || '').toUpperCase().split(/\r?\n/);
+            if (project?.items?.length) {
+                let lookup = scanReferenceCache.get(project);
+                if (!lookup || lookup.items !== project.items) {
+                    const exactRefs = new Set(project.items.map(item => item.normRef));
+                    const canonicalRefs = new Map();
+                    for (const ref of exactRefs) {
+                        const key = canonicalizeOcrSwaps(ref);
+                        if (!canonicalRefs.has(key)) canonicalRefs.set(key, new Set());
+                        canonicalRefs.get(key).add(ref);
+                    }
+                    lookup = { items: project.items, exactRefs, canonicalRefs };
+                    scanReferenceCache.set(project, lookup);
+                }
+                const foundInList = [];
+                for (const line of lines) {
+                    const tokens = line.match(/[A-Z0-9]+/g) || [];
+                    for (let start = 0; start < tokens.length; start++) {
+                        let candidate = '';
+                        for (let end = start; end < Math.min(start + 4, tokens.length); end++) {
+                            candidate += tokens[end];
+                            if (candidate.length > 11) break;
+                            if (candidate.length < 7) continue;
+                            if (lookup.exactRefs.has(candidate) || lookup.canonicalRefs.get(canonicalizeOcrSwaps(candidate))?.size === 1) {
+                                foundInList.push(candidate);
+                            }
+                        }
+                    }
+                }
+                if (foundInList.length) return [...new Set(foundInList)];
+            }
+            for (const line of lines) {
                 const found = line.match(/\b[0-9][A-Z0-9]{2}\s*[0-9]{3}\s*[0-9]{3}(?:\s*[A-Z]{1,2})?\b/g) || [];
                 for (const value of found) {
                     const ref = normalizeRef(value);
@@ -804,8 +976,15 @@
         function stopLiveCamera() {
             liveScanRunning = false;
             liveScanSession++;
+            clearTimeout(liveZoomTimer);
             liveStream?.getTracks().forEach(track => track.stop());
             liveStream = null;
+            liveZoomTrack = null;
+            liveZoomValue = 1;
+            liveZoomMode = 'digital';
+            livePinchStartDistance = 0;
+            document.getElementById('liveZoomRange').disabled = true;
+            updateLiveZoomDisplay();
             document.getElementById('liveScanVideo').srcObject = null;
         }
 
@@ -824,11 +1003,14 @@
 
         function useLiveReferences(refs) {
             const project = projects.find(p => p.id === activeProjectId);
-            const indexes = [...new Set(refs.flatMap(ref => getOcrMatchingIndexes(ref, project)))];
-            const matches = indexes.map(index => ({ item: project.items[index], index }));
+            const matches = refs.flatMap(ref => {
+                const indexes = getOcrMatchingIndexes(ref, project);
+                if (!indexes.length) return [];
+                const index = selectPendingIndex(indexes, project);
+                return [{ ref, item: project.items[index], index }];
+            }).filter((match, position, all) => all.findIndex(other => other.index === match.index) === position);
             if (!matches.length) return;
-            const firstRead = refs.find(ref => getOcrMatchingIndexes(ref, project).includes(matches[0].index));
-            useLiveReference(firstRead || matches[0].item.ref);
+            useLiveReference(matches[0].ref);
             for (const { item, index } of matches.slice(1)) {
                 markFoundPart(project, index);
                 addToHistory(item.ref, item.desc, true);
@@ -886,14 +1068,19 @@
                     const height = Math.round(video.videoHeight * scale);
                     if (canvas.width !== width) canvas.width = width;
                     if (canvas.height !== height) canvas.height = height;
-                    canvas.getContext('2d', { willReadFrequently: true }).drawImage(video, 0, 0, width, height);
+                    const digitalZoom = liveZoomMode === 'digital' ? liveZoomValue : 1;
+                    const sourceWidth = video.videoWidth / digitalZoom;
+                    const sourceHeight = video.videoHeight / digitalZoom;
+                    canvas.getContext('2d', { willReadFrequently: true }).drawImage(video,
+                        (video.videoWidth - sourceWidth) / 2, (video.videoHeight - sourceHeight) / 2,
+                        sourceWidth, sourceHeight, 0, 0, width, height);
                     try {
                         const started = performance.now();
                         const { data } = await reader.recognize(canvas);
                         if (!liveScanRunning || session !== liveScanSession) return;
                         const elapsed = Math.round(performance.now() - started);
-                        const refs = parseLiveReferences(data.text);
                         const project = projects.find(p => p.id === activeProjectId);
+                        const refs = parseLiveReferences(data.text, project);
                         const exact = refs.filter(ref => getOcrMatchingIndexes(ref, project).length > 0);
                         const detail = `${elapsed} ms por lectura · ${refs.length ? refs.join(' · ') : 'Sin referencia'}`;
                         if (exact.length) { useLiveReferences(exact); return; }
@@ -938,6 +1125,7 @@
                 video.srcObject = stream;
                 await video.play();
                 if (session !== liveScanSession) return;
+                configureLiveZoom(stream);
                 liveScanRunning = true;
                 liveScanLoop(session);
             } catch (error) {
@@ -1170,7 +1358,7 @@
                         </div>
 
                         <p class="text-xs text-red-200/90 bg-red-900/40 p-2.5 rounded-xl border border-red-500/30">
-                            ${source === "ocr" ? "Comprueba los caracteres y corrígelos en la búsqueda si hace falta. Esta referencia puede no estar en el listado seleccionado." : "Verifica que la referencia sea correcta o cambia de listado en el selector superior."}
+                            ${result.inFullVehicle ? 'Esta referencia está en el vehículo completo. Activa «Vehículo completo» debajo de Listado cargado para consultarla.' : source === "ocr" ? "Comprueba los caracteres y corrígelos en la búsqueda si hace falta. Esta referencia puede no estar en el listado seleccionado." : "Verifica que la referencia sea correcta o cambia de listado en el selector superior."}
                         </p>
                     </div>
                 `;
@@ -1196,6 +1384,7 @@
         // --- TABLA COMPLETA CON MARCAS PERSISTENTES, FILTRO Y AUTO-SCROLL ---
         function handleCatalogFilterInput(val) {
             catalogFilterText = val.trim();
+            catalogRenderLimit = 120;
             const clearBtn = document.getElementById("clearCatalogFilterBtn");
             if (catalogFilterText.length > 0) clearBtn.classList.remove("hidden");
             else clearBtn.classList.add("hidden");
@@ -1206,6 +1395,7 @@
             const input = document.getElementById("catalogFilterInput");
             input.value = "";
             catalogFilterText = "";
+            catalogRenderLimit = 120;
             document.getElementById("clearCatalogFilterBtn").classList.add("hidden");
             renderFullCatalogTable(false);
         }
@@ -1220,6 +1410,11 @@
             renderFullCatalogTable(false);
         }
 
+        function showMoreCatalogRows() {
+            catalogRenderLimit += 120;
+            renderFullCatalogTable(false);
+        }
+
         function renderFullCatalogTable(shouldScrollToHighlight = false) {
             const project = projects.find(p => p.id === activeProjectId);
             const tbody = document.getElementById("fullCatalogTableBody");
@@ -1231,7 +1426,8 @@
 
             const filteredEntries = project.items
                 .map((item, idx) => ({ item, idx }))
-                .filter(({ item }) => {
+                .filter(({ item, idx }) => {
+                    if (!isItemInScope(project, idx)) return false;
                     if (!catalogFilterText) return true;
                     return (
                         item.normRef.includes(normFilter) ||
@@ -1240,13 +1436,14 @@
                     );
                 });
 
-            const markedIndexes = new Set((project.markedItems || []).filter(index => Number.isInteger(index) && index >= 0 && index < project.items.length));
+            const markedIndexes = new Set((project.markedItems || []).filter(index => Number.isInteger(index) && index >= 0 && index < project.items.length && isItemInScope(project, index)));
             const foundCount = [...markedIndexes].reduce((total, index) => total + getFoundCount(project, index), 0);
+            const scopedCount = scopedItemCount(project);
             document.getElementById('catalogTotalCount').textContent = catalogFilterText
-                ? `${filteredEntries.length.toLocaleString()} / ${project.items.length.toLocaleString()} piezas`
-                : `${project.items.length.toLocaleString()} piezas`;
+                ? `${filteredEntries.length.toLocaleString()} / ${scopedCount.toLocaleString()} piezas`
+                : `${scopedCount.toLocaleString()} piezas`;
             document.getElementById('catalogFoundCount').textContent = `${foundCount.toLocaleString()} ${foundCount === 1 ? 'encontrada' : 'encontradas'}`;
-            badge.setAttribute('aria-label', `${project.items.length} piezas, ${foundCount} encontradas${catalogFilterText ? `, ${filteredEntries.length} visibles` : ''}`);
+            badge.setAttribute('aria-label', `${scopedCount} piezas, ${foundCount} encontradas${catalogFilterText ? `, ${filteredEntries.length} visibles` : ''}`);
 
             if (filteredEntries.length === 0) {
                 tbody.innerHTML = `
@@ -1259,7 +1456,7 @@
                 return;
             }
 
-            tbody.innerHTML = filteredEntries.map(({ item, idx }) => {
+            tbody.innerHTML = filteredEntries.slice(0, catalogRenderLimit).map(({ item, idx }) => {
                 const isTarget = markedIndexes.has(idx);
                 return `
                     <tr id="catalog-row-${idx}"
@@ -1278,7 +1475,12 @@
                         </td>
                     </tr>
                 `;
-            }).join("");
+            }).join("") + (filteredEntries.length > catalogRenderLimit ? `
+                <tr><td colspan="4" class="py-3 px-3 text-center">
+                    <button type="button" onclick="showMoreCatalogRows()" class="rounded-lg border border-sky-500/30 bg-slate-800 px-4 py-2 text-xs font-bold text-sky-400">
+                        Mostrar más · ${Math.min(catalogRenderLimit, filteredEntries.length).toLocaleString()} de ${filteredEntries.length.toLocaleString()}
+                    </button>
+                </td></tr>` : '');
 
             if (shouldScrollToHighlight && highlightedItemIndex !== null) {
                 setTimeout(() => {
@@ -1356,6 +1558,10 @@
         function openUploadModal() {
             document.getElementById("uploadModal").classList.remove("hidden");
             document.getElementById("newProjectName").value = "";
+            tempExcelRows = [];
+            tempExcelCopsCol = -1;
+            tempExcelHasHeader = false;
+            tempExcelHiddenRows = new Set();
             document.getElementById("excelColumnMapper").classList.add("hidden");
             document.getElementById("excelFileNameLabel").textContent = "Seleccionar archivo .XLSX, .XLS o .CSV";
             document.getElementById("photoListProcessing").classList.add("hidden");
@@ -1418,10 +1624,11 @@
                 try {
                     await loadXlsx();
                     const data = new Uint8Array(e.target.result);
-                    tempExcelWorkbook = XLSX.read(data, { type: "array" });
+                    tempExcelWorkbook = XLSX.read(data, { type: "array", cellStyles: true });
                     const firstSheetName = tempExcelWorkbook.SheetNames[0];
                     const worksheet = tempExcelWorkbook.Sheets[firstSheetName];
                     tempExcelRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: "" });
+                    tempExcelHiddenRows = new Set((worksheet['!rows'] || []).flatMap((row, index) => row?.hidden ? [index + 1] : []));
 
                     if (tempExcelRows.length < 1) {
                         showToast("El archivo parece estar vacío.");
@@ -1445,6 +1652,12 @@
 
             const maxCols = Math.min(15, Math.max(...rows.slice(0, 10).map(r => r.length)));
             const headerRow = rows[0] || [];
+            const headers = headerRow.map(value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase());
+            const copsCol = headers.indexOf('nombrecops');
+            const partCol = headers.indexOf('numerodepieza12');
+            const denominationCol = headers.indexOf('denompieza');
+            tempExcelCopsCol = copsCol;
+            tempExcelHasHeader = copsCol !== -1 && partCol !== -1 && denominationCol !== -1;
 
             let detectedRefCol = 0;
             let detectedDescCol = 1;
@@ -1464,14 +1677,22 @@
                 }
             }
 
-            // Detección por patrón VAG alfanumérico de 9-11 caracteres
-            for (let r = 0; r < Math.min(15, rows.length); r++) {
-                for (let c = 0; c < maxCols; c++) {
-                    const val = normalizeRef(rows[r][c]);
-                    if (/^[A-Z0-9]{9,11}$/.test(val)) {
-                        detectedRefCol = c;
-                        detectedDescCol = c + 1 < maxCols ? c + 1 : c;
-                        break;
+            if (tempExcelHasHeader) {
+                detectedRefCol = partCol;
+                detectedDescCol = denominationCol;
+                const names = new Set(rows.slice(1).map(row => String(row[copsCol] || '').trim()).filter(Boolean));
+                if (names.size === 1) document.getElementById('newProjectName').value = [...names][0];
+                else showToast('El Excel debe tener un único NombreCOPS para crear el vehículo.');
+            } else {
+                // Mantiene la detección anterior para listados Excel/CSV de otros formatos.
+                for (let r = 0; r < Math.min(15, rows.length); r++) {
+                    for (let c = 0; c < maxCols; c++) {
+                        const val = normalizeRef(rows[r][c]);
+                        if (/^[A-Z0-9]{9,11}$/.test(val)) {
+                            detectedRefCol = c;
+                            detectedDescCol = c + 1 < maxCols ? c + 1 : c;
+                            break;
+                        }
                     }
                 }
             }
@@ -1479,18 +1700,33 @@
             refSelect.value = detectedRefCol;
             descSelect.value = detectedDescCol;
 
-            document.getElementById("excelRowCountPreview").textContent = `${rows.length.toLocaleString()} filas`;
+            const dataRows = tempExcelHasHeader ? rows.slice(1) : rows;
+            const validRows = dataRows.filter(row => normalizeRef(row[detectedRefCol]).length >= 5).length;
+            const firstExcelRow = tempExcelHasHeader ? 2 : 1;
+            const visibleRows = dataRows.filter((row, index) => !tempExcelHiddenRows.has(index + firstExcelRow) && normalizeRef(row[detectedRefCol]).length >= 5).length;
+            document.getElementById("excelRowCountPreview").textContent = tempExcelHiddenRows.size
+                ? `${visibleRows.toLocaleString()} filtradas / ${validRows.toLocaleString()} total`
+                : `${validRows.toLocaleString()} piezas`;
             document.getElementById("excelColumnMapper").classList.remove("hidden");
         }
 
         async function saveExcelProject() {
             const nameInput = document.getElementById("newProjectName").value.trim();
-            const projectName = nameInput || `Listado Excel (${new Date().toLocaleDateString()})`;
+            let projectName = nameInput || `Listado Excel (${new Date().toLocaleDateString()})`;
             const refCol = parseInt(document.getElementById("refColSelect").value, 10);
             const descCol = parseInt(document.getElementById("descColSelect").value, 10);
 
+            if (tempExcelHasHeader) {
+                const names = new Set(tempExcelRows.slice(1).map(row => String(row[tempExcelCopsCol] || '').trim()).filter(Boolean));
+                if (names.size !== 1) {
+                    showToast('El Excel debe tener un único NombreCOPS para crear el vehículo.');
+                    return;
+                }
+                projectName = [...names][0];
+            }
+
             const items = [];
-            for (let i = 0; i < tempExcelRows.length; i++) {
+            for (let i = tempExcelHasHeader ? 1 : 0; i < tempExcelRows.length; i++) {
                 const row = tempExcelRows[i];
                 const rawRef = String(row[refCol] || "").trim();
                 const normRef = normalizeRef(rawRef);
@@ -1500,7 +1736,8 @@
                         row: i + 1,
                         ref: rawRef,
                         normRef: normRef,
-                        desc: String(row[descCol] || "").trim()
+                        desc: String(row[descCol] || "").trim(),
+                        sourceVisible: !tempExcelHiddenRows.has(i + 1)
                     });
                 }
             }
@@ -1515,8 +1752,15 @@
                 name: projectName,
                 type: "excel",
                 createdAt: Date.now(),
+                hasSourceFilter: tempExcelHiddenRows.size > 0,
                 items: items
             };
+
+            const visibleCount = items.filter(item => item.sourceVisible).length;
+            if (newProject.hasSourceFilter && visibleCount === 0) {
+                showToast('El filtro del Excel no deja ninguna pieza visible. Revísalo antes de importar.');
+                return;
+            }
 
             if (!await saveProjectToDB(newProject)) {
                 showToast("No se pudo guardar el listado en este iPhone.");
@@ -1527,7 +1771,9 @@
             renderProjectSelector();
             switchProject(activeProjectId);
             closeUploadModal();
-            showToast(`¡${items.length.toLocaleString()} piezas importadas con éxito!`);
+            showToast(newProject.hasSourceFilter
+                ? `¡${visibleCount.toLocaleString()} piezas filtradas de ${items.length.toLocaleString()} importadas!`
+                : `¡${items.length.toLocaleString()} piezas importadas con éxito!`);
         }
 
         let photoImportSession = 0;

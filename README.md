@@ -1,4 +1,14 @@
-# PartFinder AI · VAG Ref Inspector · v18
+# PartFinder AI · VAG Ref Inspector · v19
+
+## Excel de comisionado
+
+Al cargar un Excel con las cabeceras `NombreCOPS`, `Número de pieza_12` y `Denom. pieza`, la app toma el nombre del vehículo de la columna B, la referencia de la D y la descripción de la E. Conserva el número de fila original. Las referencias se comparan sin espacios ni separadores, por lo que `2Q0915107E` y `2Q0 915 107 E` equivalen.
+
+El filtro de filas guardado en el Excel determina el listado de trabajo. En el archivo de ejemplo, se muestran 22 piezas filtradas de 3.542. El botón «Vehículo completo» permite consultar y buscar todas las filas; «Volver a filtradas» recupera el listado de trabajo. El contador y el nombre del vehículo indican el tamaño de la vista activa. En el vehículo completo, una lectura de una referencia repetida marca una sola fila pendiente. La tabla carga 120 filas por bloque para mantener la respuesta del iPhone.
+
+## Cámara
+
+Durante el escaneo se puede ampliar la imagen con dos dedos o con el control de zoom. Si el navegador ofrece control de zoom de la cámara, la app lo utiliza; en caso contrario amplía la imagen central que se muestra y se analiza. Este último modo no añade detalle a la fotografía.
 
 El escáner usa OCR local LiteRT con cámara en directo. Marca automáticamente las referencias encontradas en el listado activo, incluidas varias referencias en una misma lectura. Una confusión OCR entre O/0 o B/8 se acepta cuando corresponde a un único código del listado; las lecturas con otros cambios siguen requiriendo revisión.
 
