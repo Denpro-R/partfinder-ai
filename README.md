@@ -1,4 +1,8 @@
-# PartFinder AI · VAG Ref Inspector · v21
+# PartFinder AI · VAG Ref Inspector · v22
+
+## Identidad y presentación de referencias
+
+El logo de la cabecera se ha sustituido por la imagen nueva. La tabla, la tarjeta de coincidencia, el historial y la vista previa de importación desde foto presentan las referencias en bloques de tres desde la izquierda: `2Q0916107E` aparece como `2Q0 916 107 E`, y una referencia de 11 caracteres termina con un bloque de dos. Esta separación es visual: la búsqueda y el escáner siguen comparando los códigos sin espacios. Se aplica también a los listados ya guardados en el dispositivo.
 
 ## Corrección de NombreCOPS
 
