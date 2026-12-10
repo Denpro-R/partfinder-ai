@@ -1,4 +1,6 @@
-# PartFinder AI · VAG Ref Inspector · v22
+# PartFinder AI · VAG Ref Inspector · v23
+
+La tarjeta verde de coincidencia muestra el rótulo «Descripción».
 
 ## Identidad y presentación de referencias
 
