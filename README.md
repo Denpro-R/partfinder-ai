@@ -1,4 +1,6 @@
-# PartFinder AI · VAG Ref Inspector · v23
+# PartFinder AI · VAG Ref Inspector · v24
+
+Al buscar o escanear una referencia, la tarjeta de resultado aparece sin mover la página. La fila encontrada sigue marcada en el listado inferior, pero no se desplaza la pantalla hasta ella.
 
 La tarjeta verde de coincidencia muestra el rótulo «Descripción».
 

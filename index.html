@@ -1353,7 +1353,7 @@
                     photoHighlightContainer.classList.add("hidden");
                 }
 
-                renderFullCatalogTable(source !== 'ocr');
+                renderFullCatalogTable(false);
                 if (!isFuzzy && source !== 'history') addToHistory(result.item.ref, result.item.desc, true);
 
             } else {
@@ -1385,10 +1385,6 @@
             }
 
             lucide.createIcons();
-            if (source === 'ocr') requestAnimationFrame(() => {
-                resultSection.style.scrollMarginTop = `${document.querySelector('.app-header').getBoundingClientRect().height + 8}px`;
-                resultSection.scrollIntoView({ block: 'start', behavior: 'smooth' });
-            });
         }
 
         function confirmNearMatch(index) {
@@ -1400,7 +1396,7 @@
             executeSearch(item.ref, 'manual');
         }
 
-        // --- TABLA COMPLETA CON MARCAS PERSISTENTES, FILTRO Y AUTO-SCROLL ---
+        // --- TABLA COMPLETA CON MARCAS PERSISTENTES Y FILTRO ---
         function handleCatalogFilterInput(val) {
             catalogFilterText = val.trim();
             catalogRenderLimit = 120;
@@ -1434,7 +1430,7 @@
             renderFullCatalogTable(false);
         }
 
-        function renderFullCatalogTable(shouldScrollToHighlight = false) {
+        function renderFullCatalogTable() {
             const project = projects.find(p => p.id === activeProjectId);
             const tbody = document.getElementById("fullCatalogTableBody");
             const badge = document.getElementById("catalogCounterBadge");
@@ -1501,14 +1497,6 @@
                     </button>
                 </td></tr>` : '');
 
-            if (shouldScrollToHighlight && highlightedItemIndex !== null) {
-                setTimeout(() => {
-                    const targetRow = document.getElementById(`catalog-row-${highlightedItemIndex}`);
-                    if (targetRow) {
-                        targetRow.scrollIntoView({ behavior: "smooth", block: "center" });
-                    }
-                }, 120);
-            }
         }
 
         // --- RECUADRO ESPACIAL SOBRE FOTO DE LISTADO ---
