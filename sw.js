@@ -1,4 +1,4 @@
-const CACHE = 'partfinder-vag-v24';
+const CACHE = 'partfinder-vag-v25';
 const CORE = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './assets/styles.css', './assets/lucide.min.js', './assets/xlsx.full.min.js', './assets/seat-cupra-metal-v22.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));

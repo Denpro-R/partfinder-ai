@@ -1,4 +1,6 @@
-# PartFinder AI · VAG Ref Inspector · v24
+# PartFinder AI · VAG Ref Inspector · v25
+
+La tabla de «Listado cargado» se ajusta al ancho disponible. Sus cuatro columnas mantienen proporciones fijas, las referencias y descripciones pueden ocupar varias líneas y se elimina el desplazamiento horizontal de la tabla. El desplazamiento vertical para consultar más filas permanece.
 
 Al buscar o escanear una referencia, la tarjeta de resultado aparece sin mover la página. La fila encontrada sigue marcada en el listado inferior, pero no se desplaza la pantalla hasta ella.
 
