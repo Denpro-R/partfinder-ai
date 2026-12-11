@@ -89,22 +89,33 @@
         #vehicleScopeButton { min-height: 44px; background: rgba(14, 165, 233, .12); color: #7dd3fc; }
         #fullCatalogTableWrapper { overflow-x: hidden; }
         #fullCatalogTable { width: 100%; table-layout: fixed; }
-        #fullCatalogTable th, #fullCatalogTable td { overflow-wrap: anywhere; }
-        #fullCatalogTable .catalog-reference { white-space: normal; word-break: normal; }
+        #fullCatalogTable th, #fullCatalogTable td { overflow-wrap: normal; word-break: normal; }
+        #fullCatalogTable th, #fullCatalogTable .catalog-row-number, #fullCatalogTable .catalog-reference { white-space: nowrap; }
+        #fullCatalogTable .catalog-description {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            white-space: normal;
+            overflow-wrap: normal;
+            word-break: normal;
+            hyphens: none;
+        }
+        #fullCatalogTable td:last-child span, #fullCatalogTable .catalog-clear-button { white-space: nowrap; }
         #fullCatalogTable th:nth-child(1) { width: 10%; }
         #fullCatalogTable th:nth-child(2) { width: 30%; }
         #fullCatalogTable th:nth-child(3) { width: 44%; }
         #fullCatalogTable th:nth-child(4) { width: 16%; }
         @media (max-width: 470px) {
-            #fullCatalogTable th:nth-child(1) { width: 11%; }
-            #fullCatalogTable th:nth-child(2) { width: 33%; }
-            #fullCatalogTable th:nth-child(3) { width: 36%; }
+            #fullCatalogTable th:nth-child(1) { width: 14%; }
+            #fullCatalogTable th:nth-child(2) { width: 34%; }
+            #fullCatalogTable th:nth-child(3) { width: 32%; }
             #fullCatalogTable th:nth-child(4) { width: 20%; }
             #fullCatalogTable th, #fullCatalogTable td { padding-left: 6px; padding-right: 6px; }
+            #fullCatalogTable .catalog-reference { font-size: clamp(9px, 2.8vw, 12px); letter-spacing: -.02em; }
+            #fullCatalogTable td:last-child div > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(8px, 2.5vw, 10px); }
         }
         @media (max-width: 360px) {
-            #fullCatalogTable th:nth-child(1) { width: 14%; }
-            #fullCatalogTable th:nth-child(3) { width: 33%; }
             #fullCatalogTable th, #fullCatalogTable td { padding-left: 4px; padding-right: 4px; }
             #fullCatalogTable .catalog-clear-button { padding-left: 4px; padding-right: 4px; font-size: 9px; }
         }
@@ -1497,9 +1508,9 @@
                 return `
                     <tr id="catalog-row-${idx}"
                         class="transition-colors ${isTarget ? 'row-highlighted text-white font-bold' : 'hover:bg-slate-800/50 text-slate-300'}">
-                        <td class="py-2.5 px-2.5 font-mono text-[11px] ${isTarget ? 'text-[#ccff00]' : 'text-slate-500'}">${item.row}</td>
+                        <td class="catalog-row-number py-2.5 px-2.5 font-mono text-[11px] ${isTarget ? 'text-[#ccff00]' : 'text-slate-500'}">${item.row}</td>
                         <td class="catalog-reference py-2.5 px-2.5 font-mono text-xs ${isTarget ? 'text-[#ccff00]' : 'text-white font-semibold'}">${formatRefDisplay(item.ref)}</td>
-                        <td class="py-2.5 px-2.5 text-xs ${isTarget ? 'text-white' : 'text-slate-400'}">${item.desc || '—'}</td>
+                        <td class="py-2.5 px-2.5 text-xs ${isTarget ? 'text-white' : 'text-slate-400'}"><span class="catalog-description">${item.desc || '—'}</span></td>
                         <td class="py-2.5 px-2 text-right">
                             ${isTarget ? `<div class="flex flex-col items-end gap-1">
                                 <span class="text-[10px] font-mono font-bold text-[#ccff00]">${getFoundCount(project, idx)} ${getFoundCount(project, idx) === 1 ? 'pieza' : 'piezas'}</span>

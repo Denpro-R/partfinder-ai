@@ -1,4 +1,6 @@
-# PartFinder AI · VAG Ref Inspector · v25
+# PartFinder AI · VAG Ref Inspector · v26
+
+En la tabla, fila y referencia se mantienen en una línea. Solo la descripción puede ocupar hasta dos líneas, separando por espacios sin partir palabras. La descripción completa sigue disponible en la tarjeta de coincidencia. La tabla continúa sin desplazamiento lateral.
 
 La tabla de «Listado cargado» se ajusta al ancho disponible. Sus cuatro columnas mantienen proporciones fijas, las referencias y descripciones pueden ocupar varias líneas y se elimina el desplazamiento horizontal de la tabla. El desplazamiento vertical para consultar más filas permanece.
 
