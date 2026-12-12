@@ -1,6 +1,6 @@
-# PartFinder AI · VAG Ref Inspector · v27
+# PartFinder AI · VAG Ref Inspector · v28
 
-El icono de la pantalla de inicio se ha sustituido por la imagen «Chip y lupa». Se incluyen tamaños de 180, 192 y 512 píxeles, con nombres nuevos para que el navegador solicite la imagen actualizada. El logo de la cabecera permanece igual. Una instalación ya existente en iPhone puede conservar el icono anterior. Si tiene listados o marcas, no la elimines solo para cambiar el icono: esa instalación guarda sus datos localmente.
+El icono de la pantalla de inicio se ha sustituido por la nueva imagen «Chip y lupa», con el motivo más grande. Se incluyen tamaños de 180, 192 y 512 píxeles, con nombres nuevos para que el navegador solicite la imagen actualizada. El logo de la cabecera permanece igual. Una instalación ya existente en iPhone puede conservar el icono anterior. Si tiene listados o marcas, no la elimines solo para cambiar el icono: esa instalación guarda sus datos localmente.
 
 En la tabla, fila y referencia se mantienen en una línea. Solo la descripción puede ocupar hasta dos líneas, separando por espacios sin partir palabras. La descripción completa sigue disponible en la tarjeta de coincidencia. La tabla continúa sin desplazamiento lateral.
 
